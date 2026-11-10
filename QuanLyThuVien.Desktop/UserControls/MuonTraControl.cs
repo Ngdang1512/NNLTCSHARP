@@ -151,6 +151,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             AddLabel(filters, "Phiếu mượn", 0, 8);
             txtTimPhieu = new TextBox
             { Name = "SearchInput",
+                AccessibleName = "Tìm phiếu mượn",
                 Location = new Point(190, 4), Width = 300, Font = new Font("Segoe UI", 10),
                 PlaceholderText = "Tìm mã phiếu hoặc tên độc giả..."
             };
@@ -164,6 +165,18 @@ namespace QuanLyThuVien.Desktop.UserControls
             cboLocTrangThai.SelectedIndex = 0;
             cboLocTrangThai.SelectedIndexChanged += (s, e) => FilterMasterGrid();
             filters.Controls.AddRange(new Control[] { txtTimPhieu, cboLocTrangThai });
+            var btnXoaBoLoc = new Button
+            {
+                Text = "Xóa bộ lọc", Location = new Point(710, 0), Size = new Size(130, 34)
+            };
+            UI.AppTheme.StyleButton(btnXoaBoLoc);
+            btnXoaBoLoc.Click += (s, e) =>
+            {
+                txtTimPhieu.Clear();
+                cboLocTrangThai.SelectedIndex = 0;
+                txtTimPhieu.Focus();
+            };
+            filters.Controls.Add(btnXoaBoLoc);
             dgvPhieuMuon = CreateStyledGrid();
             dgvPhieuMuon.Columns.Add("MaPhieu", "Mã phiếu");
             dgvPhieuMuon.Columns.Add("DocGia", "Độc giả");
