@@ -364,6 +364,13 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvSach.Columns["SoLuongCon"].FillWeight = 50;
             dgvSach.Columns.Add("TrangThai", "Trạng Thái");
             dgvSach.Columns["TrangThai"].FillWeight = 70;
+            // Keep the list focused; publication details remain available in the editor.
+            foreach (string column in new[] { "ISBN", "NamXB", "NhaXB" })
+                dgvSach.Columns[column].Visible = false;
+            dgvSach.Columns["TenSach"].FillWeight = 220;
+            dgvSach.Columns["TenSach"].HeaderText = "Tên sách";
+            dgvSach.Columns["SoLuong"].HeaderText = "Tổng số";
+            dgvSach.Columns["SoLuongCon"].HeaderText = "Còn lại";
 
             UI.GridSelection.Bind(dgvSach, LoadSelectedSach, () => txtMaSach.Clear(), btnSua, btnXoa);
 

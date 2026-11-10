@@ -10,6 +10,7 @@ namespace QuanLyThuVien.Desktop.UI
         public static void Configure(UserControl view, Size minimumContentSize)
         {
             view.SuspendLayout();
+            GridAppearance.Apply(view);
             var children = view.Controls.Cast<Control>().ToArray();
             var content = new Panel
             {

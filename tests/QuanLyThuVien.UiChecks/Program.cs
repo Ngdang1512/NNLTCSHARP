@@ -73,11 +73,13 @@ internal static class Program
     {
         Directory.CreateDirectory(directory);
         using var form = new MainForm(Roles.Admin, "admin");
+        form.Show();
         Prepare(form);
         foreach (var page in new[] { "Overview", "Books", "Catalog", "Readers", "Loans", "Staff", "Reports" })
         {
             Click(NavigationButton(form, "nav" + page));
             Prepare(form);
+            Application.DoEvents();
             using var bitmap = new Bitmap(form.Width, form.Height);
             form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
             bitmap.Save(Path.Combine(directory, page + ".png"));
@@ -100,7 +102,7 @@ internal static class Program
             Assert(identity.Text == grid.CurrentRow!.Cells[keyColumn].Value?.ToString(), "Form points to a different row.");
             Assert(actions.All(b => b.Enabled), "Actions should be enabled for a selected row.");
             input.Text = "Unsaved draft";
-            grid.CurrentCell = grid.CurrentRow.Cells[1];
+            grid.CurrentCell = grid.CurrentRow.Cells.Cast<DataGridViewCell>().First(c => c.Visible && c.ColumnIndex != grid.CurrentCell!.ColumnIndex);
             Assert(input.Text == "Unsaved draft", "Moving within a row discarded the draft.");
             grid.Sort(grid.Columns[keyColumn]!, ListSortDirection.Descending);
             Assert(identity.Text == grid.CurrentRow!.Cells[keyColumn].Value?.ToString(), "Selection changed after sorting.");
