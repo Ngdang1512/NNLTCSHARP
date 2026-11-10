@@ -44,6 +44,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private ComboBox cboLocTheLoai;
         private CheckBox chkHienThiDaXoa;
         private DataGridView dgvSach;
+        private Label lblKetQuaSach = null!;
 
         public SachControl()
         {
@@ -397,7 +398,16 @@ namespace QuanLyThuVien.Desktop.UserControls
                 btnSave.Text = "Thêm sách";
             }, btnSua, btnXoa);
 
+            lblKetQuaSach = new Label
+            {
+                Name = "lblKetQuaSach", Dock = DockStyle.Bottom, Height = 32,
+                Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Muted,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            dgvSach.RowsAdded += (s, e) => UpdateBookCount();
+            dgvSach.RowsRemoved += (s, e) => UpdateBookCount();
             pnlGrid.Controls.Add(dgvSach);
+            pnlGrid.Controls.Add(lblKetQuaSach);
 
             // Add theo thứ tự ngược cho Dock
             this.Controls.Add(pnlGrid);
@@ -672,6 +682,13 @@ namespace QuanLyThuVien.Desktop.UserControls
 
                 row.Visible = matchKeyword && matchCategory && matchDeleted;
             }
+            UpdateBookCount();
+        }
+
+        private void UpdateBookCount()
+        {
+            int visible = dgvSach.Rows.Cast<DataGridViewRow>().Count(row => row.Visible);
+            lblKetQuaSach.Text = $"Hiển thị {visible} / {dgvSach.Rows.Count} đầu sách";
         }
 
         private void BtnChonAnh_Click(object sender, EventArgs e)
