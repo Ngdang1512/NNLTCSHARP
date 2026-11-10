@@ -83,6 +83,15 @@ internal static class Program
             using var bitmap = new Bitmap(form.Width, form.Height);
             form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
             bitmap.Save(Path.Combine(directory, page + ".png"));
+            if (page == "Overview")
+            {
+                Click(ButtonContaining(form, "Mượn trả sách"));
+                Assert(Field<Label>(form, "lblHeaderTitle").Text == "Mượn trả sách", "Dashboard loan shortcut did not navigate.");
+                Click(NavigationButton(form, "navOverview"));
+                Click(ButtonContaining(form, "Quản lý sách"));
+                Assert(Field<Label>(form, "lblHeaderTitle").Text == "Quản lý sách", "Dashboard book shortcut did not navigate.");
+                Click(NavigationButton(form, "navOverview"));
+            }
         }
     }
 

@@ -28,7 +28,7 @@ namespace QuanLyThuVien.Desktop.Forms
             _username = username;
 
             SetupMainLayout();
-            LoadUserControl(() => new DashboardControl(), "Tổng quan");
+            LoadUserControl(CreateDashboard, "Tổng quan");
         }
 
         private void SetupMainLayout()
@@ -89,7 +89,7 @@ namespace QuanLyThuVien.Desktop.Forms
             }
 
             // Gắn sự kiện click
-            btnDashboard.Click += (s, e) => { SetActiveButton(btnDashboard); LoadUserControl(() => new DashboardControl(), "Tổng quan"); };
+            btnDashboard.Click += (s, e) => { SetActiveButton(btnDashboard); LoadUserControl(CreateDashboard, "Tổng quan"); };
             btnSach.Click += (s, e) => { SetActiveButton(btnSach); LoadUserControl(() => new SachControl(), "Quản lý sách"); };
             btnTacGiaTheLoai.Click += (s, e) => { SetActiveButton(btnTacGiaTheLoai); LoadUserControl(() => new TacGiaTheLoaiControl(), "Tác giả & thể loại"); };
             btnDocGia.Click += (s, e) => { SetActiveButton(btnDocGia); LoadUserControl(() => new DocGiaControl(), "Quản lý độc giả"); };
@@ -186,6 +186,20 @@ namespace QuanLyThuVien.Desktop.Forms
             this.Controls.Add(pnlContent);
             this.Controls.Add(pnlHeader);
             this.Controls.Add(pnlSidebar);
+        }
+
+        private DashboardControl CreateDashboard()
+        {
+            var dashboard = new DashboardControl();
+            dashboard.BooksRequested += (s, e) => NavigateTo("navBooks");
+            dashboard.LoansRequested += (s, e) => NavigateTo("navLoans");
+            return dashboard;
+        }
+
+        private void NavigateTo(string name)
+        {
+            if (pnlSidebar.Controls.Find(name, true).FirstOrDefault() is Button button)
+                button.PerformClick();
         }
 
         private void SetActiveButton(SidebarButton activeBtn)
