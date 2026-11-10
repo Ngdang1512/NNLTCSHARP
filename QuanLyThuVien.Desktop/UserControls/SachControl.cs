@@ -44,6 +44,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private TextBox txtTimKiem;
         private ComboBox cboLocTheLoai;
         private CheckBox chkHienThiDaXoa;
+        private CheckBox chkChiConSach = null!;
         private DataGridView dgvSach;
         private Label lblKetQuaSach = null!;
 
@@ -324,7 +325,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlFilter = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 55,
+                Height = 85,
                 BackColor = PageBackground,
                 Padding = new Padding(0, 10, 0, 5)
             };
@@ -358,9 +359,17 @@ namespace QuanLyThuVien.Desktop.UserControls
                 txtTimKiem.Clear();
                 cboLocTheLoai.SelectedIndex = 0;
                 chkHienThiDaXoa.Checked = false;
+                chkChiConSach.Checked = false;
                 txtTimKiem.Focus();
             };
             pnlFilter.Controls.AddRange(new Control[] { txtTimKiem, cboLocTheLoai, chkHienThiDaXoa, btnXoaBoLoc });
+            chkChiConSach = new CheckBox
+            {
+                Text = "Chỉ hiện sách còn để mượn", Location = new Point(0, 49), AutoSize = true,
+                Font = new Font("Segoe UI", 10), ForeColor = TextColor
+            };
+            chkChiConSach.CheckedChanged += (s, e) => FilterGrid();
+            pnlFilter.Controls.Add(chkChiConSach);
 
             // ==========================================
             // 3. BẢNG DANH SÁCH ẤN PHẨM (DATAGRIDVIEW)
@@ -645,6 +654,7 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             MessageBox.Show("Thêm sách thành công.", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
             ClearForm();
+            FilterGrid();
         }
 
         private void BtnSua_Click(object sender, EventArgs e)
@@ -680,6 +690,9 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             _draftGuard?.AcceptChanges();
             MessageBox.Show("Cập nhật thông tin ấn phẩm thành công!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            FilterGrid();
+            if (row.Visible) dgvSach.CurrentCell = row.Cells["MaSach"];
+            else { txtTenSach.Parent!.Visible = false; ClearForm(); }
         }
 
         private void BtnXoa_Click(object sender, EventArgs e)
@@ -755,8 +768,10 @@ namespace QuanLyThuVien.Desktop.UserControls
                 bool matchKeyword = string.IsNullOrEmpty(keyword) || tenSach.Contains(keyword) || isbn.Contains(keyword) || tacGia.Contains(keyword);
                 bool matchCategory = string.IsNullOrEmpty(selectedCategory) || theLoai == selectedCategory;
                 bool matchDeleted = showDeleted || trangThai != "Đã ẩn";
+                bool matchAvailable = !chkChiConSach.Checked || (trangThai == "Hoạt động"
+                    && int.TryParse(row.Cells["SoLuongCon"].Value?.ToString(), out int remaining) && remaining > 0);
 
-                row.Visible = matchKeyword && matchCategory && matchDeleted;
+                row.Visible = matchKeyword && matchCategory && matchDeleted && matchAvailable;
             }
             UpdateBookCount();
         }
