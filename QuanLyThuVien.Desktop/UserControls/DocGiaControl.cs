@@ -180,6 +180,7 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             txtTimKiem = new TextBox
             { Name = "SearchInput",
+                AccessibleName = "Tìm độc giả",
                 Location = new Point(140, 13),
                 Width = 340,
                 PlaceholderText = "Họ tên, số điện thoại, email...",
@@ -208,6 +209,18 @@ namespace QuanLyThuVien.Desktop.UserControls
             cboLocTrangThai.SelectedIndexChanged += (s, e) => FilterGrid();
 
             pnlFilter.Controls.AddRange(new Control[] { lblTim, txtTimKiem, lblLoc, cboLocTrangThai });
+            var btnXoaBoLoc = new Button
+            {
+                Text = "Xóa bộ lọc", Location = new Point(810, 8), Size = new Size(130, 34)
+            };
+            UI.AppTheme.StyleButton(btnXoaBoLoc);
+            btnXoaBoLoc.Click += (s, e) =>
+            {
+                txtTimKiem.Clear();
+                cboLocTrangThai.SelectedIndex = 0;
+                txtTimKiem.Focus();
+            };
+            pnlFilter.Controls.Add(btnXoaBoLoc);
 
             // ==========================================
             // 3. BẢNG DANH SÁCH ĐỘC GIẢ (BOTTOM FILL)
