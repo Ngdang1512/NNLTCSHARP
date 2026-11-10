@@ -147,6 +147,25 @@ namespace QuanLyThuVien.Desktop.UserControls
             pnlFilter.Controls.AddRange(new Control[] {
                 lblLoai, cboLoaiBaoCao, lblTu, dtpTuNgay, lblDen, dtpDenNgay, btnLoc, btnXuatExcel
             });
+            var presets = new[] { "Hôm nay", "Tháng này", "Tháng trước" };
+            for (int i = 0; i < presets.Length; i++)
+            {
+                int period = i;
+                var preset = new Button
+                {
+                    Text = presets[i], Location = new Point(465 + i * 140, 90), Size = new Size(125, 34)
+                };
+                UI.AppTheme.StyleButton(preset);
+                preset.Click += (s, e) =>
+                {
+                    DateTime today = DateTime.Today;
+                    DateTime monthStart = new DateTime(today.Year, today.Month, 1);
+                    dtpTuNgay.Value = period == 0 ? today : period == 1 ? monthStart : monthStart.AddMonths(-1);
+                    dtpDenNgay.Value = period == 2 ? monthStart.AddDays(-1) : today;
+                    LoadReportData(cboLoaiBaoCao.SelectedIndex);
+                };
+                pnlFilter.Controls.Add(preset);
+            }
 
             // ==========================================
             // 2. THANH TỔNG KẾT SỐ LIỆU (BOTTOM BAR)
