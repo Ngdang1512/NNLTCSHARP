@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -18,118 +18,72 @@ namespace QuanLyThuVien.Desktop.Forms
 
         private void SetupLibraryLoginUI()
         {
-            // Tông màu giấy cổ và gỗ trầm
-            Color paperBg = Color.FromArgb(247, 243, 233);
-            Color woodDark = Color.FromArgb(44, 30, 22);
-            Color burgundy = Color.FromArgb(122, 40, 34);
-            Color goldAccent = Color.FromArgb(197, 155, 39);
-
-            this.Text = "📖 Cổng Tri Thức - Đăng Nhập Hệ Thống";
-            this.Size = new Size(440, 380);
-            this.StartPosition = FormStartPosition.CenterScreen;
-            this.FormBorderStyle = FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
-            this.BackColor = paperBg;
-
-            // Viền trang trí phía trên giống gáy sách
-            Panel pnlTopBar = new Panel
+            Text = "Đăng nhập — Quản lý thư viện";
+            ClientSize = new Size(480, 500);
+            StartPosition = FormStartPosition.CenterScreen;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            BackColor = UI.AppTheme.Surface;
+            var brand = new Panel { Dock = DockStyle.Top, Height = 112, BackColor = Color.FromArgb(23, 43, 58) };
+            brand.Controls.Add(new Label
             {
-                Dock = DockStyle.Top,
-                Height = 8,
-                BackColor = goldAccent
-            };
-
-            // Tiêu đề mang chất văn học
-            Label lblTitle = new Label
+                Text = "THƯ VIỆN", Location = new Point(40, 22), AutoSize = true,
+                Font = new Font("Segoe UI", 22, FontStyle.Bold), ForeColor = Color.White
+            });
+            brand.Controls.Add(new Label
             {
-                Text = "📚 THƯ VIỆN TRI THỨC",
-                Font = new Font("Segoe UI", 16, FontStyle.Bold),
-                ForeColor = woodDark,
-                AutoSize = false,
-                TextAlign = ContentAlignment.BottomCenter,
-                Dock = DockStyle.Top,
-                Height = 60
-            };
-
-            Label lblSubTitle = new Label
+                Text = "HỆ THỐNG QUẢN LÝ", Location = new Point(43, 70), AutoSize = true,
+                Font = new Font("Segoe UI", 9), ForeColor = Color.FromArgb(194, 159, 107)
+            });
+            Controls.Add(brand);
+            Controls.Add(new Label
             {
-                Text = "✒️ Sổ đăng ký phiên làm việc của Thủ thư & Quản trị",
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Italic),
-                ForeColor = Color.FromArgb(110, 85, 70),
-                AutoSize = false,
-                TextAlign = ContentAlignment.TopCenter,
-                Dock = DockStyle.Top,
-                Height = 35
-            };
-
-            // Nhãn & Ô nhập Tài khoản
-            Label lblTaiKhoan = new Label
+                Text = "Đăng nhập hệ thống", Location = new Point(40, 142), AutoSize = true,
+                Font = new Font("Segoe UI", 19, FontStyle.Bold), ForeColor = UI.AppTheme.Text
+            });
+            Controls.Add(new Label
             {
-                Text = "🔖 Mã định danh (Tài khoản):",
-                Location = new Point(50, 115),
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                ForeColor = woodDark,
-                AutoSize = true
-            };
-
+                Text = "Dành cho quản trị viên và thủ thư.", Location = new Point(43, 185), AutoSize = true,
+                Font = new Font("Segoe UI", 10), ForeColor = UI.AppTheme.Muted
+            });
+            Controls.Add(new Label
+            {
+                Text = "Tài khoản", Location = new Point(40, 224), AutoSize = true,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = UI.AppTheme.Text
+            });
             txtTaiKhoan = new TextBox
             {
-                Location = new Point(50, 140),
-                Width = 325,
-                Font = new Font("Segoe UI", 11),
-                BackColor = Color.FromArgb(255, 253, 248),
-                BorderStyle = BorderStyle.FixedSingle,
-                MaxLength = 100
+                Location = new Point(40, 248), Width = 400, Font = new Font("Segoe UI", 12),
+                BorderStyle = BorderStyle.FixedSingle, MaxLength = 100, TabIndex = 0,
+                PlaceholderText = "Nhập tài khoản", AccessibleName = "Tài khoản"
             };
-
-            // Nhãn & Ô nhập Mật khẩu
-            Label lblMatKhau = new Label
+            Controls.Add(txtTaiKhoan);
+            Controls.Add(new Label
             {
-                Text = "🗝️ Mật ngữ (Mật khẩu):",
-                Location = new Point(50, 185),
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                ForeColor = woodDark,
-                AutoSize = true
-            };
-
+                Text = "Mật khẩu", Location = new Point(40, 294), AutoSize = true,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = UI.AppTheme.Text
+            });
             txtMatKhau = new TextBox
             {
-                Location = new Point(50, 210),
-                Width = 325,
-                Font = new Font("Segoe UI", 11),
-                BackColor = Color.FromArgb(255, 253, 248),
-                BorderStyle = BorderStyle.FixedSingle,
-                PasswordChar = '●',
-                MaxLength = 255
+                Location = new Point(40, 318), Width = 400, Font = new Font("Segoe UI", 12),
+                BorderStyle = BorderStyle.FixedSingle, MaxLength = 255, TabIndex = 1,
+                UseSystemPasswordChar = true, PlaceholderText = "Nhập mật khẩu", AccessibleName = "Mật khẩu"
             };
-
-            // Nút Đăng nhập màu đỏ đô bìa sách
+            Controls.Add(txtMatKhau);
             btnLogin = new Button
             {
-                Text = "📖 Mở Sổ Nghiệp Vụ",
-                Location = new Point(50, 265),
-                Width = 325,
-                Height = 42,
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                BackColor = burgundy,
-                ForeColor = Color.FromArgb(255, 248, 231),
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
+                Text = "Đăng nhập", Location = new Point(40, 376), Size = new Size(400, 44), TabIndex = 2
             };
-            btnLogin.FlatAppearance.BorderColor = goldAccent;
-            btnLogin.FlatAppearance.BorderSize = 1;
+            UI.AppTheme.StyleButton(btnLogin, true);
             btnLogin.Click += BtnLogin_Click;
-
-            this.AcceptButton = btnLogin;
-
-            this.Controls.Add(btnLogin);
-            this.Controls.Add(txtMatKhau);
-            this.Controls.Add(lblMatKhau);
-            this.Controls.Add(txtTaiKhoan);
-            this.Controls.Add(lblTaiKhoan);
-            this.Controls.Add(lblSubTitle);
-            this.Controls.Add(lblTitle);
-            this.Controls.Add(pnlTopBar);
+            Controls.Add(btnLogin);
+            Controls.Add(new Label
+            {
+                Text = "Quản lý sách · Độc giả · Mượn trả", Location = new Point(40, 446), Size = new Size(400, 24),
+                TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9), ForeColor = UI.AppTheme.Muted
+            });
+            AcceptButton = btnLogin;
+            ActiveControl = txtTaiKhoan;
         }
 
         private void BtnLogin_Click(object? sender, EventArgs e)
@@ -139,8 +93,8 @@ namespace QuanLyThuVien.Desktop.Forms
 
             if (string.IsNullOrEmpty(taiKhoan) || string.IsNullOrEmpty(matKhau))
             {
-                MessageBox.Show("Xin vui lòng điền đầy đủ Mã định danh và Mật ngữ!",
-                                "Nhắc nhở từ Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng nhập tài khoản và mật khẩu.",
+                                "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtTaiKhoan.Focus();
                 return;
             }

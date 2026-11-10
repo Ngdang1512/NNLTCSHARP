@@ -72,6 +72,15 @@ internal static class Program
     private static void CaptureScreenshots(string directory)
     {
         Directory.CreateDirectory(directory);
+        using (var login = new LoginForm())
+        {
+            login.Show();
+            Prepare(login);
+            Application.DoEvents();
+            using var loginBitmap = new Bitmap(login.Width, login.Height);
+            login.DrawToBitmap(loginBitmap, new Rectangle(Point.Empty, loginBitmap.Size));
+            loginBitmap.Save(Path.Combine(directory, "Login.png"));
+        }
         using var form = new MainForm(Roles.Admin, "admin");
         form.Show();
         Prepare(form);
