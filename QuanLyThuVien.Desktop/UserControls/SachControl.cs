@@ -236,16 +236,36 @@ namespace QuanLyThuVien.Desktop.UserControls
             };
             var actions = new FlowLayoutPanel
             {
-                Dock = DockStyle.Right, Width = 405, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
+                Dock = DockStyle.Right, Width = 535, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
             };
             Button btnThem = CreateActionButton("+ Thêm sách", UI.AppTheme.Primary);
             Button btnSua = CreateActionButton("Chỉnh sửa", Color.White);
             Button btnXoa = CreateActionButton("Ẩn sách", Color.White);
+            Button btnCopyIsbn = CreateActionButton("Sao chép ISBN", Color.White);
             UI.AppTheme.StyleButton(btnThem, true);
             UI.AppTheme.StyleButton(btnSua);
             UI.AppTheme.StyleButton(btnXoa);
+            UI.AppTheme.StyleButton(btnCopyIsbn);
+            var copyFeedback = new System.Windows.Forms.Timer(components!) { Interval = 1500 };
+            copyFeedback.Tick += (s, e) => { copyFeedback.Stop(); btnCopyIsbn.Text = "Sao chép ISBN"; };
+            btnCopyIsbn.Click += (s, e) =>
+            {
+                string isbn = dgvSach.CurrentRow?.Cells["ISBN"].Value?.ToString() ?? "";
+                if (string.IsNullOrWhiteSpace(isbn)) return;
+                try
+                {
+                    Clipboard.SetText(isbn);
+                    btnCopyIsbn.Text = "Đã sao chép";
+                    copyFeedback.Stop();
+                    copyFeedback.Start();
+                }
+                catch (System.Runtime.InteropServices.ExternalException)
+                {
+                    MessageBox.Show("Chưa thể sao chép ISBN. Vui lòng thử lại.", "Sao chép ISBN", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
             btnXoa.ForeColor = UI.AppTheme.Danger;
-            foreach (var action in new[] { btnThem, btnSua, btnXoa })
+            foreach (var action in new[] { btnThem, btnSua, btnXoa, btnCopyIsbn })
             {
                 action.Size = new Size(125, 38);
                 action.Margin = new Padding(0, 0, 8, 0);
@@ -411,7 +431,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 txtMaSach.Clear();
                 lblFormTitle.Text = "Thêm sách mới";
                 btnSave.Text = "Thêm sách";
-            }, btnSua, btnXoa);
+            }, btnSua, btnXoa, btnCopyIsbn);
 
             lblKetQuaSach = new Label
             {
