@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using QuanLyThuVien.Desktop.UserControls;
+using QuanLyThuVien.Desktop.UI;
 
 namespace QuanLyThuVien.Desktop.Forms
 {
@@ -15,16 +16,10 @@ namespace QuanLyThuVien.Desktop.Forms
         private Panel pnlHeader = null!;
         private Panel pnlContent = null!;
         private Label lblHeaderTitle = null!;
-        private Button? currentActiveButton;
+        private SidebarButton? currentActiveButton;
         private readonly Dictionary<Type, UserControl> _views = new();
 
-        // Bảng màu Thư viện cổ điển
-        private readonly Color WoodDark = Color.FromArgb(44, 30, 22);       // Nâu gỗ đậm
-        private readonly Color WoodDarker = Color.FromArgb(30, 20, 14);     // Nâu đen
-        private readonly Color Burgundy = Color.FromArgb(122, 40, 34);      // Đỏ đô bìa sách
-        private readonly Color PaperCream = Color.FromArgb(247, 243, 233);  // Màu giấy cũ
-        private readonly Color PaperHeader = Color.FromArgb(238, 230, 212); // Màu giấy đậm hơn cho Header
-        private readonly Color GoldText = Color.FromArgb(218, 176, 63);     // Vàng đồng
+        private readonly Color SidebarBackground = Color.FromArgb(23, 43, 58);
 
         public MainForm(string role, string username)
         {
@@ -33,40 +28,43 @@ namespace QuanLyThuVien.Desktop.Forms
             _username = username;
 
             SetupMainLayout();
-            LoadUserControl(() => new DashboardControl(), "📜 Tổng quan Sổ sách Thư viện");
+            LoadUserControl(() => new DashboardControl(), "Tổng quan");
         }
 
         private void SetupMainLayout()
         {
-            this.Text = $"📖 Hệ thống Quản lý Thư viện - Người trực: {_username} ({Models.Roles.ToDisplay(_role)})";
+            this.Text = $"Quản lý thư viện — {_username} ({Models.Roles.ToDisplay(_role)})";
             this.Size = new Size(1280, 760);
             this.StartPosition = FormStartPosition.CenterScreen;
             // Nội dung có thanh cuộn riêng khi không đủ chỗ cho biểu mẫu.
             this.MinimumSize = new Size(1000, 620);
 
-            // 1. SIDEBAR (Tủ gỗ danh mục bên trái)
+            // Navigation scrolls independently so every item remains reachable on small displays.
             pnlSidebar = new Panel
             {
                 Dock = DockStyle.Left,
-                Width = 250,
-                BackColor = WoodDark
+                Width = 248,
+                BackColor = SidebarBackground
             };
 
+            var brand = new Panel { Dock = DockStyle.Top, Height = 98, Padding = new Padding(24, 22, 16, 12) };
             Label lblBrand = new Label
             {
-                Text = "🏛️ THƯ VIỆN CỔ",
-                Font = new Font("Segoe UI", 14, FontStyle.Bold),
-                ForeColor = GoldText,
+                Text = "THƯ VIỆN",
+                Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                ForeColor = Color.White,
                 Dock = DockStyle.Top,
-                Height = 70,
-                TextAlign = ContentAlignment.MiddleCenter,
-                BackColor = WoodDarker
+                Height = 34,
+                TextAlign = ContentAlignment.MiddleLeft
             };
+            brand.Controls.Add(new Label
+            {
+                Text = "HỆ THỐNG QUẢN LÝ", Dock = DockStyle.Bottom, Height = 24,
+                Font = new Font("Segoe UI", 8.5f), ForeColor = Color.FromArgb(194, 159, 107)
+            });
+            brand.Controls.Add(lblBrand);
 
-            // Các nút menu mang biểu tượng sách, bút lông, thẻ đọc
-            Button btnLogout = CreateMenuButton("🚪 Đóng sổ (Đăng xuất)");
-            btnLogout.Dock = DockStyle.Bottom;
-            btnLogout.BackColor = Color.FromArgb(90, 25, 20);
+            var btnLogout = new SidebarButton("Đăng xuất", NavigationIcon.Logout);
             btnLogout.Click += (s, e) =>
             {
                 if (MessageBox.Show("Bạn có chắc muốn đăng xuất?", "Đăng xuất",
@@ -74,13 +72,13 @@ namespace QuanLyThuVien.Desktop.Forms
                     Application.Restart();
             };
 
-            Button btnBaoCao = CreateMenuButton("📊 Thống kê & Báo cáo");
-            Button btnNhanVien = CreateMenuButton("🔑 Quản lý Thủ thư");
-            Button btnPhieuMuon = CreateMenuButton("📝 Sổ Mượn / Trả sách");
-            Button btnDocGia = CreateMenuButton("🪪 Thẻ Độc giả");
-            Button btnTacGiaTheLoai = CreateMenuButton("✒️ Tác giả & Thể loại");
-            Button btnSach = CreateMenuButton("📚 Kho Sách & Ấn phẩm");
-            Button btnDashboard = CreateMenuButton("📜 Tổng quan Thư viện");
+            var btnBaoCao = new SidebarButton("Báo cáo", NavigationIcon.Reports) { Name = "navReports" };
+            var btnNhanVien = new SidebarButton("Nhân viên", NavigationIcon.Staff) { Name = "navStaff" };
+            var btnPhieuMuon = new SidebarButton("Mượn trả", NavigationIcon.Loans) { Name = "navLoans" };
+            var btnDocGia = new SidebarButton("Độc giả", NavigationIcon.Readers) { Name = "navReaders" };
+            var btnTacGiaTheLoai = new SidebarButton("Tác giả & thể loại", NavigationIcon.Catalog) { Name = "navCatalog" };
+            var btnSach = new SidebarButton("Sách", NavigationIcon.Books) { Name = "navBooks" };
+            var btnDashboard = new SidebarButton("Tổng quan", NavigationIcon.Overview) { Name = "navOverview" };
 
             // Phân quyền: Ẩn Quản lý Thủ thư nếu không phải Admin
             // (Chỉ là lớp giao diện — API vẫn phải kiểm tra quyền từng endpoint)
@@ -91,28 +89,58 @@ namespace QuanLyThuVien.Desktop.Forms
             }
 
             // Gắn sự kiện click
-            btnDashboard.Click += (s, e) => { SetActiveButton(btnDashboard); LoadUserControl(() => new DashboardControl(), "📜 Tổng quan Sổ sách Thư viện"); };
-            btnSach.Click += (s, e) => { SetActiveButton(btnSach); LoadUserControl(() => new SachControl(), "📚 Kho Sách & Ấn phẩm"); };
-            btnTacGiaTheLoai.Click += (s, e) => { SetActiveButton(btnTacGiaTheLoai); LoadUserControl(() => new TacGiaTheLoaiControl(), "✒️ Danh mục Tác giả & Thể loại"); };
-            btnDocGia.Click += (s, e) => { SetActiveButton(btnDocGia); LoadUserControl(() => new DocGiaControl(), "🪪 Hồ sơ Thẻ Độc giả"); };
-            btnPhieuMuon.Click += (s, e) => { SetActiveButton(btnPhieuMuon); LoadUserControl(() => new MuonTraControl(_username), "📝 Sổ theo dõi Mượn / Trả sách"); };
+            btnDashboard.Click += (s, e) => { SetActiveButton(btnDashboard); LoadUserControl(() => new DashboardControl(), "Tổng quan"); };
+            btnSach.Click += (s, e) => { SetActiveButton(btnSach); LoadUserControl(() => new SachControl(), "Quản lý sách"); };
+            btnTacGiaTheLoai.Click += (s, e) => { SetActiveButton(btnTacGiaTheLoai); LoadUserControl(() => new TacGiaTheLoaiControl(), "Tác giả & thể loại"); };
+            btnDocGia.Click += (s, e) => { SetActiveButton(btnDocGia); LoadUserControl(() => new DocGiaControl(), "Quản lý độc giả"); };
+            btnPhieuMuon.Click += (s, e) => { SetActiveButton(btnPhieuMuon); LoadUserControl(() => new MuonTraControl(_username), "Mượn trả sách"); };
             btnNhanVien.Click += (s, e) =>
             {
                 if (!laAdmin) return; // phòng thủ thêm, dù nút đã bị ẩn
                 SetActiveButton(btnNhanVien);
-                LoadUserControl(() => new NhanVienControl(_username), "🔑 Hồ sơ Nhân viên & Phân quyền");
+                LoadUserControl(() => new NhanVienControl(_username), "Nhân viên & phân quyền");
             };
-            btnBaoCao.Click += (s, e) => { SetActiveButton(btnBaoCao); LoadUserControl(() => new BaoCaoControl(), "📊 Báo cáo & Thống kê Thư viện"); };
+            btnBaoCao.Click += (s, e) => { SetActiveButton(btnBaoCao); LoadUserControl(() => new BaoCaoControl(), "Báo cáo & thống kê"); };
 
-            pnlSidebar.Controls.Add(btnBaoCao);
-            pnlSidebar.Controls.Add(btnNhanVien);
-            pnlSidebar.Controls.Add(btnPhieuMuon);
-            pnlSidebar.Controls.Add(btnDocGia);
-            pnlSidebar.Controls.Add(btnTacGiaTheLoai);
-            pnlSidebar.Controls.Add(btnSach);
-            pnlSidebar.Controls.Add(btnDashboard);
-            pnlSidebar.Controls.Add(lblBrand);
-            pnlSidebar.Controls.Add(btnLogout);
+            var navigation = new Panel { Name = "SidebarNavigation", Dock = DockStyle.Fill, AutoScroll = true };
+            var menu = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1, RowCount = 0, Padding = new Padding(0, 4, 0, 4)
+            };
+            menu.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            foreach (var button in new[] { btnDashboard, btnSach, btnTacGiaTheLoai, btnDocGia, btnPhieuMuon, btnNhanVien, btnBaoCao })
+            {
+                button.TabIndex = menu.RowCount;
+                menu.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                menu.Controls.Add(button, 0, menu.RowCount++);
+            }
+            navigation.Controls.Add(menu);
+
+            var account = new TableLayoutPanel
+            {
+                Dock = DockStyle.Bottom, Height = 134, ColumnCount = 1, RowCount = 3,
+                Padding = new Padding(12, 12, 12, 12), BackColor = Color.FromArgb(19, 36, 49)
+            };
+            account.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            account.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+            account.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+            account.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            account.Controls.Add(new Label
+            {
+                Text = _username, Dock = DockStyle.Fill, AutoEllipsis = true,
+                ForeColor = Color.White, Font = new Font("Segoe UI", 11, FontStyle.Bold), Padding = new Padding(10, 0, 0, 0)
+            }, 0, 0);
+            account.Controls.Add(new Label
+            {
+                Text = laAdmin ? "Quản trị viên" : "Thủ thư", Dock = DockStyle.Fill,
+                ForeColor = Color.FromArgb(160, 182, 196), Font = new Font("Segoe UI", 9), Padding = new Padding(10, 0, 0, 0)
+            }, 0, 1);
+            btnLogout.Margin = Padding.Empty;
+            account.Controls.Add(btnLogout, 0, 2);
+            pnlSidebar.Controls.Add(navigation);
+            pnlSidebar.Controls.Add(brand);
+            pnlSidebar.Controls.Add(account);
 
             SetActiveButton(btnDashboard);
 
@@ -121,7 +149,7 @@ namespace QuanLyThuVien.Desktop.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 70,
-                BackColor = PaperHeader,
+                BackColor = Color.White,
                 Padding = new Padding(25, 0, 25, 0)
             };
 
@@ -130,14 +158,14 @@ namespace QuanLyThuVien.Desktop.Forms
             {
                 Dock = DockStyle.Bottom,
                 Height = 2,
-                BackColor = Color.FromArgb(205, 190, 165)
+                BackColor = Color.FromArgb(228, 233, 238)
             };
 
             lblHeaderTitle = new Label
             {
-                Text = "📜 Tổng quan Sổ sách Thư viện",
+                Text = "Tổng quan",
                 Font = new Font("Segoe UI", 15, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = SidebarBackground,
                 Dock = DockStyle.Fill,
                 AutoSize = false,
                 AutoEllipsis = true,
@@ -145,38 +173,14 @@ namespace QuanLyThuVien.Desktop.Forms
                 Margin = Padding.Empty
             };
 
-            string chucDanh = laAdmin ? "Quản trị (Admin)" : "Thủ thư trực";
-            Label lblUserInfo = new Label
-            {
-                Text = $"🪶 Người trực: {_username}  |  Cấp bậc: {chucDanh}",
-                Font = new Font("Segoe UI", 10, FontStyle.Italic | FontStyle.Bold),
-                ForeColor = Burgundy,
-                Dock = DockStyle.Fill,
-                AutoSize = false,
-                AutoEllipsis = true,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Margin = Padding.Empty
-            };
-
-            var headerLayout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 1,
-                RowCount = 2,
-                Margin = Padding.Empty
-            };
-            headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
-            headerLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
-            headerLayout.Controls.Add(lblHeaderTitle, 0, 0);
-            headerLayout.Controls.Add(lblUserInfo, 0, 1);
-            pnlHeader.Controls.Add(headerLayout);
+            pnlHeader.Controls.Add(lblHeaderTitle);
             pnlHeader.Controls.Add(pnlHeaderBorder);
 
             // 3. CONTENT (Trang giấy làm việc chính)
             pnlContent = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = PaperCream
+                BackColor = Color.FromArgb(244, 246, 248)
             };
 
             this.Controls.Add(pnlContent);
@@ -184,38 +188,15 @@ namespace QuanLyThuVien.Desktop.Forms
             this.Controls.Add(pnlSidebar);
         }
 
-        private Button CreateMenuButton(string text)
-        {
-            Button btn = new Button
-            {
-                Text = "  " + text,
-                Dock = DockStyle.Top,
-                Height = 52,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 10.5f, FontStyle.Regular),
-                ForeColor = Color.FromArgb(230, 220, 205),
-                BackColor = WoodDark,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(12, 0, 0, 0),
-                Cursor = Cursors.Hand
-            };
-            btn.FlatAppearance.BorderSize = 0;
-            return btn;
-        }
-
-        private void SetActiveButton(Button activeBtn)
+        private void SetActiveButton(SidebarButton activeBtn)
         {
             if (currentActiveButton != null)
             {
-                currentActiveButton.BackColor = WoodDark;
-                currentActiveButton.ForeColor = Color.FromArgb(230, 220, 205);
-                currentActiveButton.Font = new Font("Segoe UI", 10.5f, FontStyle.Regular);
+                currentActiveButton.Active = false;
             }
 
             currentActiveButton = activeBtn;
-            currentActiveButton.BackColor = Burgundy; // Đổi sang màu đỏ bìa sách khi chọn
-            currentActiveButton.ForeColor = GoldText;
-            currentActiveButton.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+            currentActiveButton.Active = true;
         }
 
         private void LoadUserControl<T>(Func<T> createView, string title) where T : UserControl

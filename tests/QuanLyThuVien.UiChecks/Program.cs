@@ -11,7 +11,7 @@ internal static class Program
     private static int _failed;
 
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         ApplicationConfiguration.Initialize();
@@ -23,6 +23,8 @@ internal static class Program
         Check("Navigation preserves data, draft and filters; closes cached views", CheckNavigation);
         foreach (float scale in new[] { 1f, 1.25f, 1.5f })
             Check($"All screens remain accessible at scale {scale}", () => CheckLayouts(scale));
+        if (args.Length == 2 && args[0] == "--screenshots")
+            Check("Capture screens for visual review", () => CaptureScreenshots(args[1]));
         Console.WriteLine(_failed == 0 ? "All UI checks passed." : $"{_failed} UI check(s) failed.");
         return _failed == 0 ? 0 : 1;
     }
@@ -63,6 +65,24 @@ internal static class Program
 
     private static Button ButtonContaining(Control view, string text) =>
         Descendants(view).OfType<Button>().Single(b => b.Text.Contains(text));
+
+    private static Button NavigationButton(Control view, string name) =>
+        Descendants(view).OfType<Button>().Single(b => b.Name == name);
+
+    private static void CaptureScreenshots(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        using var form = new MainForm(Roles.Admin, "admin");
+        Prepare(form);
+        foreach (var page in new[] { "Overview", "Books", "Catalog", "Readers", "Loans", "Staff", "Reports" })
+        {
+            Click(NavigationButton(form, "nav" + page));
+            Prepare(form);
+            using var bitmap = new Bitmap(form.Width, form.Height);
+            form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+            bitmap.Save(Path.Combine(directory, page + ".png"));
+        }
+    }
 
     private static void CheckSelection(UserControl view, string gridName, string identityName,
         string keyColumn, string inputName, params string[] actionNames)
@@ -139,30 +159,30 @@ internal static class Program
         try
         {
             Prepare(form);
-            Click(ButtonContaining(form, "Kho Sách"));
+            Click(NavigationButton(form, "navBooks"));
             var books = (SachControl)cached[typeof(SachControl)];
             var grid = Field<DataGridView>(books, "dgvSach");
             grid.Rows.Add("99", "9780000000000", "Added during this session", "Kỹ năng sống", "Dale Carnegie", "2026", "", "1", "1", "Hoạt động");
             int count = grid.Rows.Count;
             Field<TextBox>(books, "txtTimKiem").Text = "Clean";
             Field<TextBox>(books, "txtTenSach").Text = "Draft book title";
-            Click(ButtonContaining(form, "Thẻ Độc giả"));
-            Click(ButtonContaining(form, "Kho Sách"));
+            Click(NavigationButton(form, "navReaders"));
+            Click(NavigationButton(form, "navBooks"));
             Assert(ReferenceEquals(books, cached[typeof(SachControl)]), "Navigation recreated the screen.");
             Assert(grid.Rows.Count == count, "Session data was discarded.");
             Assert(Field<TextBox>(books, "txtTenSach").Text == "Draft book title", "Draft was discarded.");
             Assert(Field<TextBox>(books, "txtTimKiem").Text == "Clean", "Filter was discarded.");
-            Click(ButtonContaining(form, "Kho Sách"));
+            Click(NavigationButton(form, "navBooks"));
             Assert(Field<TextBox>(books, "txtTenSach").Text == "Draft book title", "Clicking the active menu discarded the draft.");
-            foreach (var menu in new[] { "Tác giả & Thể loại", "Sổ Mượn", "Quản lý Thủ thư", "Thống kê & Báo cáo" })
-                Click(ButtonContaining(form, menu));
+            foreach (var menu in new[] { "navCatalog", "navLoans", "navStaff", "navReports" })
+                Click(NavigationButton(form, menu));
             Assert(cached.Count == 7, "Unexpected screen cache count.");
         }
         finally { form.Dispose(); }
         Assert(cached.Values.All(v => v.IsDisposed), "Cached screens were not disposed with MainForm.");
 
         using var librarian = new MainForm(Roles.ThuThu, "thuthu01");
-        Click(ButtonContaining(librarian, "Quản lý Thủ thư"));
+        Click(NavigationButton(librarian, "navStaff"));
         Assert(!Field<Dictionary<Type, UserControl>>(librarian, "_views").ContainsKey(typeof(NhanVienControl)), "Employee screen bypassed role check.");
     }
 
