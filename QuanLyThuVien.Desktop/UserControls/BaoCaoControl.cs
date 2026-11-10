@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
@@ -382,8 +383,19 @@ namespace QuanLyThuVien.Desktop.UserControls
                         // Lưu với UTF8-BOM để mở bằng Microsoft Excel không bị lỗi font tiếng Việt
                         File.WriteAllText(sfd.FileName, sb.ToString(), new UTF8Encoding(true));
 
-                        MessageBox.Show($"Đã trích xuất báo cáo thành công tại:\n{sfd.FileName}",
-                                        "Xuất Báo Cáo Thành Công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        if (MessageBox.Show($"Đã lưu báo cáo tại:\n{sfd.FileName}\n\nMở thư mục chứa báo cáo?",
+                                "Xuất báo cáo thành công", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                        {
+                            try
+                            {
+                                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{sfd.FileName}\"") { UseShellExecute = true });
+                            }
+                            catch (Exception ex)
+                            {
+                                MessageBox.Show($"Báo cáo đã được lưu nhưng chưa thể mở thư mục.\n{sfd.FileName}\n\n{ex.Message}",
+                                    "Mở thư mục", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }
+                        }
                     }
                     catch (Exception ex)
                     {
