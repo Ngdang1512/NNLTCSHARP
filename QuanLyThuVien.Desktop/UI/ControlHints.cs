@@ -23,7 +23,7 @@ internal static class ControlHints
                 tooltip.Hide(parent);
                 last = child;
                 if (child == null || child.Enabled) return;
-                string text = tooltip.GetToolTip(child);
+                string? text = tooltip.GetToolTip(child);
                 if (!string.IsNullOrEmpty(text)) tooltip.Show(text, parent, e.X + 12, e.Y + 18, 6000);
             };
             parent.MouseLeave += (s, e) => { tooltip.Hide(parent); last = null; };
