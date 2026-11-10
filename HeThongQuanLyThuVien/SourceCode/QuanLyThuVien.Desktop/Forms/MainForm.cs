@@ -78,7 +78,9 @@ namespace QuanLyThuVien.Desktop.Forms
                 AddNav(nav, "Tổng quan", () => new DashboardControl(), "Tổng quan", firstActive: true);
                 if (isAdmin)
                 {
-                    // Admin chỉ quản lý tài khoản và duyệt yêu cầu khóa tài khoản.
+                    AddCaption(nav, "BÁO CÁO");
+                    AddNav(nav, "Báo cáo & Thống kê", () => new BaoCaoControl(), "Báo cáo & Thống kê");
+                    // Admin quản lý tài khoản và duyệt yêu cầu khóa tài khoản.
                     AddCaption(nav, "QUẢN TRỊ");
                     AddNav(nav, "Duyệt khóa tài khoản", () => new YeuCauKhoaTaiKhoanControl(true), "Duyệt khóa tài khoản");
                     AddNav(nav, "Nhân viên", () => new NhanVienControl(), "Nhân viên");

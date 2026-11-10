@@ -9,7 +9,7 @@ namespace QuanLyThuVien.Api.Controllers;
 
 [ApiController]
 [Route("api/baocao")]
-[Authorize(Roles = AccountRoles.Librarian)]
+[Authorize(Roles = AccountRoles.Staff)]
 public sealed class BaoCaoController(IThongKeService service) : ControllerBase
 {
     [HttpGet("sach-dang-muon")]
