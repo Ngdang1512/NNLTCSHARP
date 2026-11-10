@@ -291,6 +291,7 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             txtTimKiem = new TextBox
             {
+                AccessibleName = "Tìm sách",
                 Location = new Point(0, 12), Width = 350, Font = new Font("Segoe UI", 10),
                 PlaceholderText = "Tìm theo tên sách, ISBN, tác giả...", BorderStyle = BorderStyle.FixedSingle
             };
@@ -307,7 +308,19 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Font = new Font("Segoe UI", 10), ForeColor = UI.AppTheme.Muted
             };
             chkHienThiDaXoa.CheckedChanged += (s, e) => FilterGrid();
-            pnlFilter.Controls.AddRange(new Control[] { txtTimKiem, cboLocTheLoai, chkHienThiDaXoa });
+            var btnXoaBoLoc = new Button
+            {
+                Text = "Xóa bộ lọc", Location = new Point(810, 8), Size = new Size(130, 34)
+            };
+            UI.AppTheme.StyleButton(btnXoaBoLoc);
+            btnXoaBoLoc.Click += (s, e) =>
+            {
+                txtTimKiem.Clear();
+                cboLocTheLoai.SelectedIndex = 0;
+                chkHienThiDaXoa.Checked = false;
+                txtTimKiem.Focus();
+            };
+            pnlFilter.Controls.AddRange(new Control[] { txtTimKiem, cboLocTheLoai, chkHienThiDaXoa, btnXoaBoLoc });
 
             // ==========================================
             // 3. BẢNG DANH SÁCH ẤN PHẨM (DATAGRIDVIEW)
