@@ -9,6 +9,7 @@ namespace QuanLyThuVien.Desktop.Forms
         private TextBox txtTaiKhoan = null!;
         private TextBox txtMatKhau = null!;
         private Button btnLogin = null!;
+        private Label lblCapsLock = null!;
 
         public LoginForm()
         {
@@ -78,6 +79,18 @@ namespace QuanLyThuVien.Desktop.Forms
             };
             chkHienMatKhau.CheckedChanged += (s, e) => txtMatKhau.UseSystemPasswordChar = !chkHienMatKhau.Checked;
             Controls.Add(chkHienMatKhau);
+            lblCapsLock = new Label
+            {
+                Name = "CapsLockWarning", Text = "Caps Lock đang bật", Location = new Point(230, 354),
+                Size = new Size(210, 24), Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Danger,
+                TextAlign = ContentAlignment.MiddleRight, Visible = false
+            };
+            Controls.Add(lblCapsLock);
+            KeyPreview = true;
+            KeyDown += (s, e) => UpdateCapsLockWarning();
+            KeyUp += (s, e) => UpdateCapsLockWarning();
+            Activated += (s, e) => UpdateCapsLockWarning();
+            UpdateCapsLockWarning();
             btnLogin = new Button
             {
                 Text = "Đăng nhập", Location = new Point(40, 392), Size = new Size(400, 44), TabIndex = 3
@@ -93,6 +106,8 @@ namespace QuanLyThuVien.Desktop.Forms
             AcceptButton = btnLogin;
             ActiveControl = txtTaiKhoan;
         }
+
+        private void UpdateCapsLockWarning() => lblCapsLock.Visible = Control.IsKeyLocked(Keys.CapsLock);
 
         private void BtnLogin_Click(object? sender, EventArgs e)
         {
