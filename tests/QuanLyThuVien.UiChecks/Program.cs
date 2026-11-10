@@ -15,7 +15,7 @@ internal static class Program
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         ApplicationConfiguration.Initialize();
-        Check("Book selection and edit actions", () => CheckSelection(new SachControl(), "dgvSach", "txtMaSach", "MaSach", "txtTenSach", "Tu Chỉnh", "Lưu Kho"));
+        Check("Book selection and edit actions", () => CheckSelection(new SachControl(), "dgvSach", "txtMaSach", "MaSach", "txtTenSach", "Chỉnh sửa", "Ẩn sách"));
         Check("Reader selection and edit actions", () => CheckSelection(new DocGiaControl(), "dgvDocGia", "txtMaDocGia", "MaDocGia", "txtHoTen", "Cập Nhật", "Khóa / Mở"));
         Check("Employee selection and edit actions", () => CheckSelection(new NhanVienControl("admin"), "dgvNhanVien", "txtMaNhanVien", "MaNV", "txtHoTen", "Cập Nhật", "Thu Hồi"));
         Check("Category and author selection", CheckCatalogSelection);

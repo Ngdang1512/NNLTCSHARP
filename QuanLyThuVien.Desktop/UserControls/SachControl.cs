@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -11,11 +11,11 @@ namespace QuanLyThuVien.Desktop.UserControls
     public partial class SachControl : UserControl
     {
         // Bảng màu Thư viện cổ điển
-        private readonly Color PaperCream = Color.FromArgb(247, 243, 233);
-        private readonly Color CardBg = Color.FromArgb(255, 252, 245);
-        private readonly Color WoodDark = Color.FromArgb(44, 30, 22);
-        private readonly Color Burgundy = Color.FromArgb(122, 40, 34);
-        private readonly Color GoldBorder = Color.FromArgb(205, 190, 165);
+        private readonly Color PaperCream = UI.AppTheme.Background;
+        private readonly Color CardBg = UI.AppTheme.Surface;
+        private readonly Color WoodDark = UI.AppTheme.Text;
+        private readonly Color Burgundy = UI.AppTheme.Primary;
+        private readonly Color GoldBorder = UI.AppTheme.Border;
 
         // Các Control nhập liệu (Bám sát bảng Sach & Sach_TacGia)
         private TextBox txtMaSach;
@@ -51,7 +51,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             SetupSachUI();
             LoadMockData();
             FilterGrid();
-            UI.ScrollableView.Configure(this, new Size(1040, 600));
+            UI.ScrollableView.Configure(this, new Size(1000, 600));
         }
 
         private void SetupSachUI()
@@ -68,12 +68,14 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Dock = DockStyle.Top,
                 Height = 290,
                 BackColor = CardBg,
-                BorderStyle = BorderStyle.FixedSingle
+                BorderStyle = BorderStyle.FixedSingle,
+                Visible = false,
+                MinimumSize = new Size(820, 290)
             };
 
             Label lblFormTitle = new Label
             {
-                Text = "✒️ Thông tin Ấn phẩm & Biên mục Sách",
+                Text = "Thông tin sách",
                 Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
                 ForeColor = Burgundy,
                 Location = new Point(15, 10),
@@ -161,7 +163,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(425, 65),
                 Size = new Size(230, 95),
                 Font = new Font("Segoe UI", 9.5f),
-                BackColor = Color.FromArgb(255, 253, 248),
+                BackColor = UI.AppTheme.Surface,
                 BorderStyle = BorderStyle.FixedSingle,
                 CheckOnClick = true
             };
@@ -176,7 +178,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Multiline = true,
                 MaxLength = 4000,
                 ScrollBars = ScrollBars.Vertical,
-                BackColor = Color.FromArgb(255, 253, 248),
+                BackColor = UI.AppTheme.Surface,
                 BorderStyle = BorderStyle.FixedSingle
             };
             pnlForm.Controls.Add(txtMoTa);
@@ -195,7 +197,7 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             Button btnChonAnh = new Button
             {
-                Text = "🖼️ Chọn bìa...",
+                Text = "Chọn ảnh bìa",
                 Location = new Point(680, 200),
                 Size = new Size(115, 32),
                 Font = new Font("Segoe UI", 9),
@@ -216,21 +218,65 @@ namespace QuanLyThuVien.Desktop.UserControls
                 WrapContents = false
             };
 
-            Button btnThem = CreateActionButton("➕ Ghi Sổ Mới (Thêm)", Color.FromArgb(45, 106, 79));
-            Button btnSua = CreateActionButton("✏️ Tu Chỉnh (Sửa)", Color.FromArgb(180, 120, 20));
-            Button btnXoa = CreateActionButton("🗃️ Lưu Kho Ẩn (Xóa mềm)", Burgundy);
-            Button btnLamMoi = CreateActionButton("🔄 Làm Mới Form", Color.FromArgb(90, 75, 65));
-
-            btnThem.Click += BtnThem_Click;
-            btnSua.Click += BtnSua_Click;
+            var toolbar = new Panel { Dock = DockStyle.Top, Height = 74 };
+            var heading = new Label
+            {
+                Text = "Danh sách sách", Location = new Point(0, 0), AutoSize = true,
+                Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = WoodDark
+            };
+            var description = new Label
+            {
+                Text = "Tra cứu, cập nhật thông tin và theo dõi số lượng sách.",
+                Location = new Point(1, 37), AutoSize = true,
+                Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Muted
+            };
+            var actions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right, Width = 405, WrapContents = false, Padding = new Padding(0, 6, 0, 0)
+            };
+            Button btnThem = CreateActionButton("+ Thêm sách", UI.AppTheme.Primary);
+            Button btnSua = CreateActionButton("Chỉnh sửa", Color.White);
+            Button btnXoa = CreateActionButton("Ẩn sách", Color.White);
+            UI.AppTheme.StyleButton(btnThem, true);
+            UI.AppTheme.StyleButton(btnSua);
+            UI.AppTheme.StyleButton(btnXoa);
+            btnXoa.ForeColor = UI.AppTheme.Danger;
+            foreach (var action in new[] { btnThem, btnSua, btnXoa })
+            {
+                action.Size = new Size(125, 38);
+                action.Margin = new Padding(0, 0, 8, 0);
+                actions.Controls.Add(action);
+            }
+            var btnSave = CreateActionButton("Lưu thay đổi", UI.AppTheme.Primary);
+            var btnCancel = CreateActionButton("Hủy", Color.White);
+            UI.AppTheme.StyleButton(btnSave, true);
+            UI.AppTheme.StyleButton(btnCancel);
+            btnSave.Click += (s, e) =>
+            {
+                if (string.IsNullOrEmpty(txtMaSach.Text)) BtnThem_Click(s!, e);
+                else BtnSua_Click(s!, e);
+            };
+            btnCancel.Click += (s, e) => { pnlForm.Visible = false; ClearForm(); };
+            btnThem.Click += (s, e) =>
+            {
+                ClearForm();
+                lblFormTitle.Text = "Thêm sách mới";
+                pnlForm.Visible = true;
+                txtTenSach.Focus();
+            };
+            btnSua.Click += (s, e) =>
+            {
+                lblFormTitle.Text = "Chỉnh sửa thông tin sách";
+                pnlForm.Visible = true;
+                txtTenSach.Focus();
+            };
             btnXoa.Click += BtnXoa_Click;
-            btnLamMoi.Click += (s, e) => ClearForm();
-
-            flpButtons.Controls.Add(btnThem);
-            flpButtons.Controls.Add(btnSua);
-            flpButtons.Controls.Add(btnXoa);
-            flpButtons.Controls.Add(btnLamMoi);
+            flpButtons.Controls.Add(btnSave);
+            flpButtons.Controls.Add(btnCancel);
             pnlForm.Controls.Add(flpButtons);
+            toolbar.Controls.Add(actions);
+            toolbar.Controls.Add(heading);
+            toolbar.Controls.Add(description);
 
             // ==========================================
             // 2. THANH TÌM KIẾM & BỘ LỌC (MIDDLE PANEL)
@@ -243,57 +289,25 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Padding = new Padding(0, 10, 0, 5)
             };
 
-            Label lblTim = new Label
-            {
-                Text = "🔍 Tra cứu (Tên / ISBN / Tác giả):",
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                ForeColor = WoodDark,
-                Location = new Point(5, 18),
-                AutoSize = true
-            };
-
             txtTimKiem = new TextBox
             {
-                Location = new Point(245, 15),
-                Width = 220,
-                Font = new Font("Segoe UI", 10),
-                BackColor = Color.White
+                Location = new Point(0, 12), Width = 350, Font = new Font("Segoe UI", 10),
+                PlaceholderText = "Tìm theo tên sách, ISBN, tác giả...", BorderStyle = BorderStyle.FixedSingle
             };
             txtTimKiem.TextChanged += (s, e) => FilterGrid();
-
-            Label lblLocTL = new Label
-            {
-                Text = "Thể loại:",
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                ForeColor = WoodDark,
-                Location = new Point(480, 18),
-                AutoSize = true
-            };
-
             cboLocTheLoai = new ComboBox
             {
-                Location = new Point(545, 15),
-                Width = 170,
-                Font = new Font("Segoe UI", 10),
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Location = new Point(366, 12), Width = 245, Font = new Font("Segoe UI", 10),
+                DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Lọc thể loại"
             };
             cboLocTheLoai.SelectedIndexChanged += (s, e) => FilterGrid();
-
             chkHienThiDaXoa = new CheckBox
             {
-                Text = "Hiển thị sách đã ẩn (IsDeleted)",
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Italic),
-                ForeColor = Burgundy,
-                Location = new Point(735, 17),
-                AutoSize = true
+                Text = "Hiện sách đã ẩn", Location = new Point(634, 14), AutoSize = true,
+                Font = new Font("Segoe UI", 10), ForeColor = UI.AppTheme.Muted
             };
             chkHienThiDaXoa.CheckedChanged += (s, e) => FilterGrid();
-
-            pnlFilter.Controls.Add(chkHienThiDaXoa);
-            pnlFilter.Controls.Add(cboLocTheLoai);
-            pnlFilter.Controls.Add(lblLocTL);
-            pnlFilter.Controls.Add(txtTimKiem);
-            pnlFilter.Controls.Add(lblTim);
+            pnlFilter.Controls.AddRange(new Control[] { txtTimKiem, cboLocTheLoai, chkHienThiDaXoa });
 
             // ==========================================
             // 3. BẢNG DANH SÁCH ẤN PHẨM (DATAGRIDVIEW)
@@ -359,6 +373,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             this.Controls.Add(pnlGrid);
             this.Controls.Add(pnlFilter);
             this.Controls.Add(pnlForm);
+            this.Controls.Add(toolbar);
         }
 
         // ==========================================
@@ -384,7 +399,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(x, y),
                 Width = width,
                 Font = new Font("Segoe UI", 10),
-                BackColor = Color.FromArgb(255, 253, 248),
+                BackColor = UI.AppTheme.Surface,
                 BorderStyle = BorderStyle.FixedSingle
             };
             parent.Controls.Add(txt);
@@ -415,7 +430,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             cboTheLoai.Items.AddRange(theLoais);
             cboTheLoai.SelectedIndex = 0;
 
-            cboLocTheLoai.Items.Add("-- Tất cả thể loại --");
+            cboLocTheLoai.Items.Add("Tất cả thể loại");
             cboLocTheLoai.Items.AddRange(theLoais);
             cboLocTheLoai.SelectedIndex = 0;
 
