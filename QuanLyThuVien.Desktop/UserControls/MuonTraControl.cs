@@ -27,6 +27,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         // 2 Bảng Master - Detail
         private DataGridView dgvPhieuMuon;
         private DataGridView dgvChiTiet;
+        private Label lblSachChuaTra = null!;
 
         // Controls Xác Nhận Trả Sách (Bảng ChiTiet_PhieuMuon)
         private Label lblSachDangChon;
@@ -252,6 +253,13 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvChiTiet.CurrentCellChanged += DgvChiTiet_CurrentCellChanged;
             detailLeft.Controls.Add(dgvChiTiet);
             dgvChiTiet.BringToFront();
+            lblSachChuaTra = new Label
+            {
+                Name = "LoanPendingCount", Dock = DockStyle.Bottom, Height = 32,
+                Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Muted,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            detailLeft.Controls.Add(lblSachChuaTra);
             detail.Controls.Add(detailLeft);
             detail.Controls.Add(returnAction);
             var loanTabs = new TabControl
@@ -424,8 +432,11 @@ namespace QuanLyThuVien.Desktop.UserControls
                 _loadedMaPhieu = maPhieu;
                 dgvChiTiet.Rows.Clear();
                 ResetReturnSelection();
+                lblSachChuaTra.Text = "Chọn một phiếu mượn để xem số sách chưa trả.";
                 if (mockChiTietData.TryGetValue(maPhieu, out var items))
                 {
+                    int pending = items.Where(item => item.NgayTra == ChuaTra).Sum(item => item.SoLuong);
+                    lblSachChuaTra.Text = $"Chưa trả: {pending} / {items.Sum(item => item.SoLuong)} cuốn sách";
                     foreach (var item in items)
                         dgvChiTiet.Rows.Add(item.MaSach, item.TenSach, item.SoLuong, item.NgayTra, item.TienPhat.ToString("N0"), item.TinhTrang);
                 }
