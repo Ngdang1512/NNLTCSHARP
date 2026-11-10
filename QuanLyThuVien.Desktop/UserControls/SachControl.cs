@@ -29,6 +29,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private NumericUpDown numSoLuongCon;
         private TextBox txtMoTa;
         private PictureBox picBiaSach;
+        private Button btnXoaBia = null!;
         private string currentImagePath = "";
 
         // Dữ liệu chưa có cột trong lưới (mô tả, ảnh bìa) gắn vào Tag của dòng để không bị mất khi chọn/sửa
@@ -201,9 +202,9 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             Button btnChonAnh = new Button
             {
-                Text = "Chọn ảnh bìa",
+                Text = "Chọn bìa",
                 Location = new Point(680, 200),
-                Size = new Size(115, 32),
+                Size = new Size(64, 32),
                 Font = new Font("Segoe UI", 9),
                 BackColor = UI.AppTheme.Background,
                 ForeColor = TextColor,
@@ -213,6 +214,14 @@ namespace QuanLyThuVien.Desktop.UserControls
             btnChonAnh.FlatAppearance.BorderColor = BorderColor;
             btnChonAnh.Click += BtnChonAnh_Click;
             pnlForm.Controls.Add(btnChonAnh);
+            btnXoaBia = new Button
+            {
+                Text = "Xóa bìa", Location = new Point(750, 200), Size = new Size(64, 32), Enabled = false
+            };
+            UI.AppTheme.StyleButton(btnXoaBia);
+            btnXoaBia.Font = new Font("Segoe UI", 9);
+            btnXoaBia.Click += (s, e) => { currentImagePath = ""; SetCoverImage(null); };
+            pnlForm.Controls.Add(btnXoaBia);
 
             // --- THANH NÚT HÀNH ĐỘNG (CRUD BUTTONS) ---
             FlowLayoutPanel flpButtons = new FlowLayoutPanel
@@ -774,6 +783,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         // Nạp ảnh qua stream rồi sao chép: không khóa file gốc và giải phóng ảnh cũ
         private void SetCoverImage(string? path)
         {
+            btnXoaBia.Enabled = !string.IsNullOrEmpty(path);
             var old = picBiaSach.Image;
             picBiaSach.Image = null;
             old?.Dispose();
