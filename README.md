@@ -1,3 +1,4 @@
+<!-- README hiển thị ở trang chủ repo. Bản tương ứng trong thư mục mã nguồn: HeThongQuanLyThuVien/README.md (giữ đồng bộ nội dung). -->
 <div align="center">
   <img src="HeThongQuanLyThuVien/docs/images/banner.svg" alt="Hệ thống Quản lý Thư viện — .NET 10, ASP.NET Core, WinForms, SQL Server 2022" width="100%" />
 </div>
