@@ -29,12 +29,15 @@ namespace QuanLyThuVien.Desktop.UserControls
         private ComboBox cboLocTrangThai;
         private DataGridView dgvDocGia;
 
+        private UI.DraftGuard? _draftGuard;
+
         public DocGiaControl()
         {
             InitializeComponent();
             SetupDocGiaUI();
             LoadMockData();
             UI.ScrollableView.Configure(this, new Size(1000, 550));
+            _draftGuard!.AcceptChanges();
         }
 
         private void SetupDocGiaUI()
@@ -151,7 +154,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             btnThem.Click += BtnThem_Click;
             btnSua.Click += BtnSua_Click;
             btnKhoaMo.Click += BtnKhoaMo_Click;
-            btnLamMoi.Click += (s, e) => ClearForm();
+            btnLamMoi.Click += (s, e) => { if (_draftGuard!.ConfirmDiscard()) ClearForm(); };
 
             flpButtons.Controls.AddRange(new Control[] { btnThem, btnSua, btnKhoaMo, btnLamMoi });
             pnlForm.Controls.Add(flpButtons);
@@ -271,6 +274,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             this.Controls.Add(pnlGrid);
             this.Controls.Add(pnlFilter);
             this.Controls.Add(pnlForm);
+            _draftGuard = new UI.DraftGuard(pnlForm);
         }
 
         private void AddLabel(Control parent, string text, int x, int y)
@@ -412,6 +416,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             row.Cells["DiaChi"].Value = txtDiaChi.Text.Trim();
             row.Cells["TrangThai"].Value = cboTrangThai.SelectedItem.ToString();
 
+            _draftGuard?.AcceptChanges();
             MessageBox.Show("Cập nhật hồ sơ độc giả thành công!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -431,6 +436,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvDocGia.CurrentRow.Cells["TrangThai"].Value = newStatus;
             cboTrangThai.SelectedItem = newStatus;
 
+            _draftGuard?.AcceptChanges();
             FilterGrid(); // áp lại bộ lọc để danh sách khớp với trạng thái mới
             MessageBox.Show($"Đã chuyển trạng thái thẻ của độc giả sang [{newStatus}]!", "Phân quyền thẻ", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -450,6 +456,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 dtpNgaySinh.Value = ns;
             if (DateTime.TryParseExact(row.Cells["NgayDangKy"].Value?.ToString(), "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out DateTime ndk))
                 dtpNgayDangKy.Value = ndk;
+            _draftGuard?.AcceptChanges();
         }
 
         private void FilterGrid()
@@ -486,6 +493,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             cboTrangThai.SelectedIndex = 0;
             dtpNgayDangKy.Value = DateTime.Now;
             txtHoTen.Focus();
+            _draftGuard?.AcceptChanges();
         }
     }
 }

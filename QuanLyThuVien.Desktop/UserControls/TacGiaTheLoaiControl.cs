@@ -20,6 +20,8 @@ namespace QuanLyThuVien.Desktop.UserControls
         private TextBox txtMaTacGia, txtTenTacGia, txtQuocTich, txtGioiThieuTG;
         private DataGridView dgvTacGia;
 
+        private UI.DraftGuard? _categoryDraft, _authorDraft;
+
         public TacGiaTheLoaiControl()
         {
             InitializeComponent();
@@ -27,6 +29,8 @@ namespace QuanLyThuVien.Desktop.UserControls
             ApDungGioiHanNhap();
             LoadMockData();
             UI.ScrollableView.Configure(this, new Size(1000, 560));
+            _categoryDraft!.AcceptChanges();
+            _authorDraft!.AcceptChanges();
         }
 
         private void SetupSplitUI()
@@ -99,7 +103,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             btnThemTL.Click += BtnThemTL_Click;
             btnSuaTL.Click += BtnSuaTL_Click;
             btnXoaTL.Click += BtnXoaTL_Click;
-            btnMoiTL.Click += (s, e) => { UI.GridSelection.Clear(dgvTheLoai); txtMaTheLoai.Clear(); txtTenTheLoai.Clear(); txtMoTaTL.Clear(); };
+            btnMoiTL.Click += (s, e) => { if (!_categoryDraft!.ConfirmDiscard()) return; UI.GridSelection.Clear(dgvTheLoai); txtMaTheLoai.Clear(); txtTenTheLoai.Clear(); txtMoTaTL.Clear(); _categoryDraft.AcceptChanges(); };
 
             flpTLBtns.Controls.AddRange(new Control[] { btnThemTL, btnSuaTL, btnXoaTL, btnMoiTL });
             pnlTLTop.Controls.Add(flpTLBtns);
@@ -119,6 +123,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 txtMaTheLoai.Text = row.Cells["MaTL"].Value?.ToString();
                 txtTenTheLoai.Text = row.Cells["TenTL"].Value?.ToString();
                 txtMoTaTL.Text = row.Cells["MoTa"].Value?.ToString();
+                _categoryDraft?.AcceptChanges();
             }, () => txtMaTheLoai.Clear(), btnSuaTL, btnXoaTL);
 
             pnlTheLoai.Controls.Add(dgvTheLoai);
@@ -180,7 +185,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             btnThemTG.Click += BtnThemTG_Click;
             btnSuaTG.Click += BtnSuaTG_Click;
             btnXoaTG.Click += BtnXoaTG_Click;
-            btnMoiTG.Click += (s, e) => { UI.GridSelection.Clear(dgvTacGia); txtMaTacGia.Clear(); txtTenTacGia.Clear(); txtQuocTich.Clear(); txtGioiThieuTG.Clear(); };
+            btnMoiTG.Click += (s, e) => { if (!_authorDraft!.ConfirmDiscard()) return; UI.GridSelection.Clear(dgvTacGia); txtMaTacGia.Clear(); txtTenTacGia.Clear(); txtQuocTich.Clear(); txtGioiThieuTG.Clear(); _authorDraft.AcceptChanges(); };
 
             flpTGBtns.Controls.AddRange(new Control[] { btnThemTG, btnSuaTG, btnXoaTG, btnMoiTG });
             pnlTGTop.Controls.Add(flpTGBtns);
@@ -203,6 +208,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 txtTenTacGia.Text = row.Cells["TenTG"].Value?.ToString();
                 txtQuocTich.Text = row.Cells["QuocTich"].Value?.ToString();
                 txtGioiThieuTG.Text = row.Cells["GioiThieu"].Value?.ToString();
+                _authorDraft?.AcceptChanges();
             }, () => txtMaTacGia.Clear(), btnSuaTG, btnXoaTG);
 
             pnlTacGia.Controls.Add(dgvTacGia);
@@ -212,6 +218,8 @@ namespace QuanLyThuVien.Desktop.UserControls
             tlpMain.Controls.Add(pnlTheLoai, 0, 0);
             tlpMain.Controls.Add(pnlTacGia, 1, 0);
             this.Controls.Add(tlpMain);
+            _categoryDraft = new UI.DraftGuard(pnlTLTop);
+            _authorDraft = new UI.DraftGuard(pnlTGTop);
         }
 
         private DataGridView CreateStyledGrid()
@@ -353,6 +361,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvTheLoai.Rows.Add(MaTiepTheo(dgvTheLoai, "MaTL").ToString(), ten, txtMoTaTL.Text.Trim(), "Hoạt động");
             UI.GridSelection.Clear(dgvTheLoai);
             txtMaTheLoai.Clear(); txtTenTheLoai.Clear(); txtMoTaTL.Clear();
+            _categoryDraft?.AcceptChanges();
             MessageBox.Show("Đã thêm Thể loại!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -376,6 +385,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             }
             dgvTheLoai.CurrentRow.Cells["TenTL"].Value = ten;
             dgvTheLoai.CurrentRow.Cells["MoTa"].Value = txtMoTaTL.Text.Trim();
+            _categoryDraft?.AcceptChanges();
             MessageBox.Show("Đã cập nhật Thể loại!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -412,6 +422,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvTacGia.Rows.Add(MaTiepTheo(dgvTacGia, "MaTG").ToString(), ten, txtQuocTich.Text.Trim(), txtGioiThieuTG.Text.Trim(), "Hoạt động");
             UI.GridSelection.Clear(dgvTacGia);
             txtMaTacGia.Clear(); txtTenTacGia.Clear(); txtQuocTich.Clear(); txtGioiThieuTG.Clear();
+            _authorDraft?.AcceptChanges();
             MessageBox.Show("Đã thêm Tác giả!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -436,6 +447,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvTacGia.CurrentRow.Cells["TenTG"].Value = ten;
             dgvTacGia.CurrentRow.Cells["QuocTich"].Value = txtQuocTich.Text.Trim();
             dgvTacGia.CurrentRow.Cells["GioiThieu"].Value = txtGioiThieuTG.Text.Trim();
+            _authorDraft?.AcceptChanges();
             MessageBox.Show("Đã cập nhật Tác giả!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

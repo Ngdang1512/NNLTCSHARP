@@ -27,6 +27,8 @@ namespace QuanLyThuVien.Desktop.UserControls
 
         private readonly string _currentUser;   // tài khoản đang đăng nhập (để chặn tự khóa/tự hạ quyền)
 
+        private UI.DraftGuard? _draftGuard;
+
         public NhanVienControl() : this(string.Empty) { }
 
         public NhanVienControl(string currentUser)
@@ -36,6 +38,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             SetupNhanVienUI();
             LoadMockData();
             UI.ScrollableView.Configure(this, new Size(1000, 540));
+            _draftGuard!.AcceptChanges();
         }
 
         private void SetupNhanVienUI()
@@ -129,7 +132,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             btnThem.Click += BtnThem_Click;
             btnSua.Click += BtnSua_Click;
             btnXoa.Click += BtnXoa_Click;
-            btnLamMoi.Click += (s, e) => ClearForm();
+            btnLamMoi.Click += (s, e) => { if (_draftGuard!.ConfirmDiscard()) ClearForm(); };
 
             flpButtons.Controls.AddRange(new Control[] { btnThem, btnSua, btnXoa, btnLamMoi });
             pnlForm.Controls.Add(flpButtons);
@@ -180,6 +183,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             pnlGrid.Controls.Add(dgvNhanVien);
 
             this.Controls.Add(pnlGrid); this.Controls.Add(pnlFilter); this.Controls.Add(pnlForm);
+            _draftGuard = new UI.DraftGuard(pnlForm);
         }
 
         private void AddLabel(Control parent, string text, int x, int y)
@@ -347,6 +351,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             row.Cells["Email"].Value = txtEmail.Text.Trim();
             row.Cells["TaiKhoan"].Value = txtTaiKhoan.Text.Trim();
             row.Cells["ChucVu"].Value = cboChucVu.SelectedItem.ToString();
+            _draftGuard?.AcceptChanges();
 
             MessageBox.Show(doiMatKhau ? "Cập nhật hồ sơ, quyền và mật khẩu mới thành công!" : "Cập nhật hồ sơ và quyền thành công! (Mật khẩu giữ nguyên)",
                             "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -397,6 +402,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             cboChucVu.SelectedItem = row.Cells["ChucVu"].Value?.ToString();
             txtMatKhau.Clear(); // Không hiển thị lại mật khẩu cũ vì lý do bảo mật
             chkHienMatKhau.Checked = false;
+            _draftGuard?.AcceptChanges();
         }
 
         private void FilterGrid()
@@ -420,6 +426,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             UI.GridSelection.Clear(dgvNhanVien);
             txtMaNhanVien.Clear(); txtHoTen.Clear(); txtSoDienThoai.Clear(); txtEmail.Clear();
             txtTaiKhoan.Clear(); txtMatKhau.Clear(); cboChucVu.SelectedIndex = 1; txtHoTen.Focus();
+            _draftGuard?.AcceptChanges();
         }
     }
 }

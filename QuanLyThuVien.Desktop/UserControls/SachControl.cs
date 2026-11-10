@@ -46,6 +46,8 @@ namespace QuanLyThuVien.Desktop.UserControls
         private DataGridView dgvSach;
         private Label lblKetQuaSach = null!;
 
+        private UI.DraftGuard? _draftGuard;
+
         public SachControl()
         {
             InitializeComponent();
@@ -53,6 +55,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             LoadMockData();
             FilterGrid();
             UI.ScrollableView.Configure(this, new Size(1000, 600));
+            _draftGuard!.AcceptChanges();
         }
 
         private void SetupSachUI()
@@ -258,9 +261,15 @@ namespace QuanLyThuVien.Desktop.UserControls
                 if (string.IsNullOrEmpty(txtMaSach.Text)) BtnThem_Click(s!, e);
                 else BtnSua_Click(s!, e);
             };
-            btnCancel.Click += (s, e) => { pnlForm.Visible = false; ClearForm(); };
+            btnCancel.Click += (s, e) =>
+            {
+                if (!_draftGuard!.ConfirmDiscard()) return;
+                pnlForm.Visible = false;
+                ClearForm();
+            };
             btnThem.Click += (s, e) =>
             {
+                if (!_draftGuard!.ConfirmDiscard()) return;
                 ClearForm();
                 lblFormTitle.Text = "Thêm sách mới";
                 pnlForm.Visible = true;
@@ -431,6 +440,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             this.Controls.Add(pnlFilter);
             this.Controls.Add(pnlForm);
             this.Controls.Add(toolbar);
+            _draftGuard = new UI.DraftGuard(pnlForm, () => currentImagePath);
         }
 
         // ==========================================
@@ -631,6 +641,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             row.Tag = new SachExtra { MoTa = txtMoTa.Text.Trim(), AnhPath = currentImagePath };
             numSoLuongCon.Value = numSoLuong.Value - slDangMuon;
 
+            _draftGuard?.AcceptChanges();
             MessageBox.Show("Cập nhật thông tin ấn phẩm thành công!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -684,6 +695,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 string itemText = clbTacGia.Items[i]?.ToString() ?? "";
                 clbTacGia.SetItemChecked(i, dsTacGia.Contains(itemText));
             }
+            _draftGuard?.AcceptChanges();
         }
 
         private void FilterGrid()
@@ -780,6 +792,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             for (int i = 0; i < clbTacGia.Items.Count; i++)
                 clbTacGia.SetItemChecked(i, false);
             txtTenSach.Focus();
+            _draftGuard?.AcceptChanges();
         }
     }
 }

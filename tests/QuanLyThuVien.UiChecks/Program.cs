@@ -21,6 +21,7 @@ internal static class Program
         Check("Category and author selection", CheckCatalogSelection);
         Check("Loan/return selection", CheckLoanSelection);
         Check("Navigation preserves data, draft and filters; closes cached views", CheckNavigation);
+        Check("Draft guards distinguish edits from loaded and read-only values", CheckDraftGuards);
         foreach (float scale in new[] { 1f, 1.25f, 1.5f })
             Check($"All screens remain accessible at scale {scale}", () => CheckLayouts(scale));
         if (args.Length == 2 && args[0] == "--screenshots")
@@ -231,6 +232,47 @@ internal static class Program
         using var librarian = new MainForm(Roles.ThuThu, "thuthu01");
         Click(NavigationButton(librarian, "navStaff"));
         Assert(!Field<Dictionary<Type, UserControl>>(librarian, "_views").ContainsKey(typeof(NhanVienControl)), "Employee screen bypassed role check.");
+    }
+
+    private static void CheckDraftGuards()
+    {
+        foreach (var item in new (UserControl View, string Guard, string Name, string Identity, string Grid)[]
+        {
+            (new SachControl(), "_draftGuard", "txtTenSach", "txtMaSach", "dgvSach"),
+            (new DocGiaControl(), "_draftGuard", "txtHoTen", "txtMaDocGia", "dgvDocGia"),
+            (new NhanVienControl("admin"), "_draftGuard", "txtHoTen", "txtMaNhanVien", "dgvNhanVien"),
+            (new TacGiaTheLoaiControl(), "_categoryDraft", "txtTenTheLoai", "txtMaTheLoai", "dgvTheLoai"),
+            (new TacGiaTheLoaiControl(), "_authorDraft", "txtTenTacGia", "txtMaTacGia", "dgvTacGia")
+        })
+        {
+            using var view = item.View;
+            Prepare(view);
+            var guard = Field<object>(view, item.Guard);
+            bool IsDirty() => (bool)guard.GetType().GetProperty("IsDirty")!.GetValue(guard)!;
+            Assert(!IsDirty(), "Loading records created a false unsaved-change warning.");
+            Field<TextBox>(view, item.Identity).Text = "Read-only identity changed";
+            Assert(!IsDirty(), "Read-only identity should not mark the editor dirty.");
+            Field<TextBox>(view, item.Name).Text = "Unsaved user input";
+            Assert(IsDirty(), "Editing input was not detected.");
+            var grid = Field<DataGridView>(view, item.Grid);
+            grid.CurrentCell = grid.Rows[0].Cells[0];
+            grid.CurrentCell = grid.Rows[1].Cells[0];
+            Assert(!IsDirty(), "Loading another record did not reset the saved baseline.");
+            // Exercise both user decisions through the actual reset/cancel button without opening a modal dialog.
+            bool discard = false;
+            var editor = Field<TextBox>(view, item.Name).Parent!;
+            var decisionGuard = Activator.CreateInstance(guard.GetType(), new object?[] { editor, null, new Func<bool>(() => discard) })!;
+            view.GetType().GetField(item.Guard, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(view, decisionGuard);
+            var reset = Descendants(editor).OfType<Button>().Single(b => b.Text == (view is SachControl ? "Hủy" : "Nhập mới"));
+            var name = Field<TextBox>(view, item.Name);
+            name.Text = "Keep this unsaved input";
+            Click(reset);
+            Assert(name.Text == "Keep this unsaved input", "Declining discard lost user input.");
+            discard = true;
+            Click(reset);
+            Assert(name.Text == "", "Accepting discard did not clear the editor.");
+            Assert(!(bool)decisionGuard.GetType().GetProperty("IsDirty")!.GetValue(decisionGuard)!, "Reset left a false unsaved-change warning.");
+        }
     }
 
     private static void CheckLayouts(float scale)
