@@ -189,6 +189,24 @@ namespace QuanLyThuVien.Desktop.Forms
             this.Controls.Add(pnlSidebar);
         }
 
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.F))
+            {
+                var view = _views.Values.FirstOrDefault(v => v.Visible);
+                var search = view?.Controls.Find("SearchInput", true).OfType<TextBox>().FirstOrDefault();
+                if (search != null)
+                {
+                    for (Control? parent = search.Parent; parent != null; parent = parent.Parent)
+                        if (parent is TabPage page && page.Parent is TabControl tabs) tabs.SelectedTab = page;
+                    search.Focus();
+                    search.SelectAll();
+                    return true;
+                }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private DashboardControl CreateDashboard()
         {
             var dashboard = new DashboardControl();

@@ -176,7 +176,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             };
 
             txtTimKiem = new TextBox
-            {
+            { Name = "SearchInput",
                 Location = new Point(140, 13),
                 Width = 340,
                 PlaceholderText = "Họ tên, số điện thoại, email...",

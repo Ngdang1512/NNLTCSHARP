@@ -131,7 +131,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             // ==========================================
             Panel pnlFilter = new Panel { Dock = DockStyle.Top, Height = 52, BackColor = PageBackground };
             Label lblTim = new Label { Text = "Tìm nhân viên:", Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = TextColor, Location = new Point(5, 16), AutoSize = true };
-            txtTimKiem = new TextBox { Location = new Point(165, 13), Width = 300, Font = new Font("Segoe UI", 10) };
+            txtTimKiem = new TextBox { Name = "SearchInput", Location = new Point(165, 13), Width = 300, Font = new Font("Segoe UI", 10) };
             txtTimKiem.TextChanged += (s, e) => FilterGrid();
             pnlFilter.Controls.AddRange(new Control[] { lblTim, txtTimKiem });
 

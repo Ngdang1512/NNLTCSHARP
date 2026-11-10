@@ -291,7 +291,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             };
 
             txtTimKiem = new TextBox
-            {
+            { Name = "SearchInput",
                 AccessibleName = "Tìm sách",
                 Location = new Point(0, 12), Width = 350, Font = new Font("Segoe UI", 10),
                 PlaceholderText = "Tìm theo tên sách, ISBN, tác giả...", BorderStyle = BorderStyle.FixedSingle

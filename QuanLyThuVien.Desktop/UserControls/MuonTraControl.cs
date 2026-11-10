@@ -150,7 +150,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             var filters = new Panel { Dock = DockStyle.Top, Height = 44 };
             AddLabel(filters, "Phiếu mượn", 0, 8);
             txtTimPhieu = new TextBox
-            {
+            { Name = "SearchInput",
                 Location = new Point(190, 4), Width = 300, Font = new Font("Segoe UI", 10),
                 PlaceholderText = "Tìm mã phiếu hoặc tên độc giả..."
             };
