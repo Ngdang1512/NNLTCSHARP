@@ -424,6 +424,14 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvSach.Columns["TenSach"].HeaderText = "Tên sách";
             dgvSach.Columns["SoLuong"].HeaderText = "Tổng số";
             dgvSach.Columns["SoLuongCon"].HeaderText = "Còn lại";
+            dgvSach.Columns["SoLuongCon"].HeaderCell.ToolTipText = "Số lượng còn lại. Màu đỏ: đã hết sách để mượn.";
+            dgvSach.CellFormatting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || dgvSach.Columns[e.ColumnIndex].Name != "SoLuongCon") return;
+                bool empty = int.TryParse(e.Value?.ToString(), out int remaining) && remaining == 0;
+                e.CellStyle.ForeColor = empty ? UI.AppTheme.Danger : TextColor;
+                e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
+            };
             dgvSach.CellDoubleClick += (s, e) =>
             {
                 if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && btnSua.Enabled)
