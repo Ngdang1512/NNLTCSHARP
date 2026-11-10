@@ -385,6 +385,11 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvSach.Columns["TenSach"].HeaderText = "Tên sách";
             dgvSach.Columns["SoLuong"].HeaderText = "Tổng số";
             dgvSach.Columns["SoLuongCon"].HeaderText = "Còn lại";
+            dgvSach.CellDoubleClick += (s, e) =>
+            {
+                if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && btnSua.Enabled)
+                    btnSua.PerformClick();
+            };
 
             UI.GridSelection.Bind(dgvSach, row =>
             {
