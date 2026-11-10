@@ -203,7 +203,7 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             Button btnChonAnh = new Button
             {
-                Text = "Chọn bìa",
+                Text = "Chọn...",
                 Location = new Point(680, 200),
                 Size = new Size(64, 32),
                 Font = new Font("Segoe UI", 9),
@@ -487,6 +487,13 @@ namespace QuanLyThuVien.Desktop.UserControls
             this.Controls.Add(pnlForm);
             this.Controls.Add(toolbar);
             _draftGuard = new UI.DraftGuard(pnlForm, () => currentImagePath);
+            UI.ControlHints.Attach(this,
+                (txtMaSach, "Mã sách được tạo tự động khi thêm mới."),
+                (numSoLuongCon, "Số lượng còn lại được cập nhật qua mượn và trả sách."),
+                (btnSua, "Chọn một sách trong danh sách để chỉnh sửa, hoặc nhấn đúp vào dòng sách."),
+                (btnCopyIsbn, "Chọn một sách trong danh sách để sao chép ISBN."),
+                (btnChonAnh, "Chọn ảnh JPG, PNG hoặc BMP, tối đa 2 MB."),
+                (btnXoaBia, "Bỏ ảnh bìa trong biểu mẫu. Thay đổi được áp dụng sau khi lưu."));
         }
 
         // ==========================================

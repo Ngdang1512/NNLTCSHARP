@@ -298,6 +298,11 @@ namespace QuanLyThuVien.Desktop.UserControls
             this.Controls.Add(pnlFilter);
             this.Controls.Add(pnlForm);
             _draftGuard = new UI.DraftGuard(pnlForm);
+            UI.ControlHints.Attach(this,
+                (txtMaDocGia, "Mã độc giả được tạo tự động khi thêm mới."),
+                (dtpNgayDangKy, "Ngày cấp thẻ được ghi nhận tự động khi tạo thẻ."),
+                (btnSua, "Chọn độc giả trong danh sách để lưu thay đổi hồ sơ."),
+                (btnKhoaMo, "Chọn độc giả để khóa hoặc mở lại thẻ."));
         }
 
         private void AddLabel(Control parent, string text, int x, int y)

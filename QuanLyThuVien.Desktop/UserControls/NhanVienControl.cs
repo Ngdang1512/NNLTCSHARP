@@ -184,6 +184,11 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             this.Controls.Add(pnlGrid); this.Controls.Add(pnlFilter); this.Controls.Add(pnlForm);
             _draftGuard = new UI.DraftGuard(pnlForm);
+            UI.ControlHints.Attach(this,
+                (txtMaNhanVien, "Mã nhân viên được tạo tự động khi thêm mới."),
+                (txtMatKhau, "Khi chỉnh sửa, để trống để giữ nguyên mật khẩu hiện tại."),
+                (btnSua, "Chọn nhân viên trong danh sách để cập nhật hồ sơ và quyền."),
+                (btnXoa, "Chọn nhân viên để khóa hoặc mở lại tài khoản."));
         }
 
         private void AddLabel(Control parent, string text, int x, int y)

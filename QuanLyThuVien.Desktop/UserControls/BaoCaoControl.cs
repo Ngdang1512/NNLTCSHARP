@@ -232,6 +232,10 @@ namespace QuanLyThuVien.Desktop.UserControls
             this.Controls.Add(pnlGrid);
             this.Controls.Add(pnlFooter);
             this.Controls.Add(pnlFilter);
+            UI.ControlHints.Attach(this,
+                (dtpTuNgay, "Ngày bắt đầu của kỳ báo cáo. Có thể dùng các nút chọn nhanh ở phía dưới."),
+                (dtpDenNgay, "Ngày kết thúc của kỳ báo cáo, bao gồm cả ngày được chọn."),
+                (btnXuatExcel, "Xuất báo cáo đang hiển thị thành CSV, có thể mở bằng Excel."));
         }
 
         // Từ ngày không được lớn hơn Đến ngày

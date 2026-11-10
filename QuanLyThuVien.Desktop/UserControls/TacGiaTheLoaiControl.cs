@@ -220,6 +220,11 @@ namespace QuanLyThuVien.Desktop.UserControls
             this.Controls.Add(tlpMain);
             _categoryDraft = new UI.DraftGuard(pnlTLTop);
             _authorDraft = new UI.DraftGuard(pnlTGTop);
+            UI.ControlHints.Attach(this,
+                (txtMaTheLoai, "Mã thể loại được tạo tự động khi thêm mới."),
+                (txtMaTacGia, "Mã tác giả được tạo tự động khi thêm mới."),
+                (btnSuaTL, "Chọn một thể loại trong danh sách để chỉnh sửa."),
+                (btnSuaTG, "Chọn một tác giả trong danh sách để chỉnh sửa."));
         }
 
         private DataGridView CreateStyledGrid()

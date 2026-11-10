@@ -281,6 +281,11 @@ namespace QuanLyThuVien.Desktop.UserControls
             loanTabs.TabPages.Add(trackingPage);
             loanTabs.TabPages.Add(createPage);
             Controls.Add(loanTabs);
+            UI.ControlHints.Attach(this,
+                (dtpNgayMuon, "Ngày mượn được ghi nhận là ngày lập phiếu."),
+                (dtpNgayTra, "Ngày trả được ghi nhận tự động khi xác nhận trả sách."),
+                (numTienPhat, "Tiền phạt được tính từ số ngày quá hạn và tình trạng sách khi trả."),
+                (btnXacNhanTra, "Chọn một cuốn sách chưa trả trong phiếu để xác nhận nhận lại sách."));
         }
 
         // =========================================================
