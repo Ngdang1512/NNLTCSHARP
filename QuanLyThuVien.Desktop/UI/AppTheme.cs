@@ -10,6 +10,16 @@ internal static class AppTheme
     public static readonly Color Border = Color.FromArgb(224, 231, 237);
     public static readonly Color Danger = Color.FromArgb(163, 48, 60);
 
+    public static void StylePanels(Control parent)
+    {
+        foreach (Control control in parent.Controls)
+        {
+            if (control is Panel panel) panel.BorderStyle = BorderStyle.None;
+            if (control is Label label) label.UseMnemonic = false;
+            StylePanels(control);
+        }
+    }
+
     public static void StyleButton(Button button, bool primary = false)
     {
         button.UseVisualStyleBackColor = false;

@@ -10,12 +10,12 @@ namespace QuanLyThuVien.Desktop.UserControls
 {
     public partial class SachControl : UserControl
     {
-        // Bảng màu Thư viện cổ điển
-        private readonly Color PaperCream = UI.AppTheme.Background;
-        private readonly Color CardBg = UI.AppTheme.Surface;
-        private readonly Color WoodDark = UI.AppTheme.Text;
-        private readonly Color Burgundy = UI.AppTheme.Primary;
-        private readonly Color GoldBorder = UI.AppTheme.Border;
+        // Bảng màu giao diện dùng chung
+        private readonly Color PageBackground = UI.AppTheme.Background;
+        private readonly Color SurfaceColor = UI.AppTheme.Surface;
+        private readonly Color TextColor = UI.AppTheme.Text;
+        private readonly Color AccentColor = UI.AppTheme.Primary;
+        private readonly Color BorderColor = UI.AppTheme.Border;
 
         // Các Control nhập liệu (Bám sát bảng Sach & Sach_TacGia)
         private TextBox txtMaSach;
@@ -57,7 +57,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private void SetupSachUI()
         {
             this.Dock = DockStyle.Fill;
-            this.BackColor = PaperCream;
+            this.BackColor = PageBackground;
             this.Padding = new Padding(20);
 
             // ==========================================
@@ -67,7 +67,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Dock = DockStyle.Top,
                 Height = 290,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle,
                 Visible = false,
                 MinimumSize = new Size(820, 290)
@@ -77,7 +77,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Text = "Thông tin sách",
                 Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
-                ForeColor = Burgundy,
+                ForeColor = AccentColor,
                 Location = new Point(15, 10),
                 AutoSize = true
             };
@@ -87,7 +87,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             AddLabel(pnlForm, "Mã sách:", 15, 42);
             txtMaSach = AddTextBox(pnlForm, 105, 39, 90);
             txtMaSach.ReadOnly = true;
-            txtMaSach.BackColor = Color.FromArgb(235, 230, 220);
+            txtMaSach.BackColor = UI.AppTheme.Background;
             txtMaSach.PlaceholderText = "Tự động";
 
             AddLabel(pnlForm, "ISBN (*):", 205, 42);
@@ -189,7 +189,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Location = new Point(680, 65),
                 Size = new Size(115, 130),
-                BackColor = Color.FromArgb(238, 230, 212),
+                BackColor = UI.AppTheme.Background,
                 BorderStyle = BorderStyle.FixedSingle,
                 SizeMode = PictureBoxSizeMode.Zoom
             };
@@ -201,12 +201,12 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(680, 200),
                 Size = new Size(115, 32),
                 Font = new Font("Segoe UI", 9),
-                BackColor = Color.FromArgb(238, 230, 212),
-                ForeColor = WoodDark,
+                BackColor = UI.AppTheme.Background,
+                ForeColor = TextColor,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            btnChonAnh.FlatAppearance.BorderColor = GoldBorder;
+            btnChonAnh.FlatAppearance.BorderColor = BorderColor;
             btnChonAnh.Click += BtnChonAnh_Click;
             pnlForm.Controls.Add(btnChonAnh);
 
@@ -222,7 +222,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             var heading = new Label
             {
                 Text = "Danh sách sách", Location = new Point(0, 0), AutoSize = true,
-                Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = WoodDark
+                Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = TextColor
             };
             var description = new Label
             {
@@ -285,7 +285,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Dock = DockStyle.Top,
                 Height = 55,
-                BackColor = PaperCream,
+                BackColor = PageBackground,
                 Padding = new Padding(0, 10, 0, 5)
             };
 
@@ -315,7 +315,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlGrid = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle,
                 Padding = new Padding(10)
             };
@@ -323,7 +323,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvSach = new DataGridView
             {
                 Dock = DockStyle.Fill,
-                BackgroundColor = CardBg,
+                BackgroundColor = SurfaceColor,
                 BorderStyle = BorderStyle.None,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -335,26 +335,26 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Font = new Font("Segoe UI", 9.5f),
                 ColumnHeadersHeight = 38,
                 RowTemplate = { Height = 32 },
-                GridColor = Color.FromArgb(225, 215, 195)
+                GridColor = UI.AppTheme.Border
             };
 
-            dgvSach.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(74, 53, 37);
-            dgvSach.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(245, 235, 215);
+            dgvSach.ColumnHeadersDefaultCellStyle.BackColor = UI.AppTheme.Background;
+            dgvSach.ColumnHeadersDefaultCellStyle.ForeColor = UI.AppTheme.Text;
             dgvSach.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
 
-            dgvSach.DefaultCellStyle.BackColor = CardBg;
-            dgvSach.DefaultCellStyle.ForeColor = WoodDark;
-            dgvSach.DefaultCellStyle.SelectionBackColor = Color.FromArgb(215, 195, 160);
-            dgvSach.DefaultCellStyle.SelectionForeColor = WoodDark;
+            dgvSach.DefaultCellStyle.BackColor = SurfaceColor;
+            dgvSach.DefaultCellStyle.ForeColor = TextColor;
+            dgvSach.DefaultCellStyle.SelectionBackColor = Color.FromArgb(226, 240, 238);
+            dgvSach.DefaultCellStyle.SelectionForeColor = TextColor;
 
-            dgvSach.Columns.Add("MaSach", "Mã Sách");
+            dgvSach.Columns.Add("MaSach", "Mã sách");
             dgvSach.Columns["MaSach"].FillWeight = 45;
             dgvSach.Columns.Add("ISBN", "Mã ISBN");
             dgvSach.Columns["ISBN"].FillWeight = 75;
-            dgvSach.Columns.Add("TenSach", "Tên Ấn Phẩm");
+            dgvSach.Columns.Add("TenSach", "Tên sách");
             dgvSach.Columns["TenSach"].FillWeight = 150;
-            dgvSach.Columns.Add("TheLoai", "Thể Loại");
-            dgvSach.Columns.Add("TacGia", "Tác Giả");
+            dgvSach.Columns.Add("TheLoai", "Thể loại");
+            dgvSach.Columns.Add("TacGia", "Tác giả");
             dgvSach.Columns.Add("NamXB", "Năm XB");
             dgvSach.Columns["NamXB"].FillWeight = 50;
             dgvSach.Columns.Add("NhaXB", "Nhà Xuất Bản");
@@ -362,7 +362,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvSach.Columns["SoLuong"].FillWeight = 50;
             dgvSach.Columns.Add("SoLuongCon", "SL Còn");
             dgvSach.Columns["SoLuongCon"].FillWeight = 50;
-            dgvSach.Columns.Add("TrangThai", "Trạng Thái");
+            dgvSach.Columns.Add("TrangThai", "Trạng thái");
             dgvSach.Columns["TrangThai"].FillWeight = 70;
             // Keep the list focused; publication details remain available in the editor.
             foreach (string column in new[] { "ISBN", "NamXB", "NhaXB" })
@@ -372,7 +372,17 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvSach.Columns["SoLuong"].HeaderText = "Tổng số";
             dgvSach.Columns["SoLuongCon"].HeaderText = "Còn lại";
 
-            UI.GridSelection.Bind(dgvSach, LoadSelectedSach, () => txtMaSach.Clear(), btnSua, btnXoa);
+            UI.GridSelection.Bind(dgvSach, row =>
+            {
+                LoadSelectedSach(row);
+                lblFormTitle.Text = "Chỉnh sửa thông tin sách";
+                btnSave.Text = "Lưu thay đổi";
+            }, () =>
+            {
+                txtMaSach.Clear();
+                lblFormTitle.Text = "Thêm sách mới";
+                btnSave.Text = "Thêm sách";
+            }, btnSua, btnXoa);
 
             pnlGrid.Controls.Add(dgvSach);
 
@@ -393,7 +403,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Text = text,
                 Location = new Point(x, y),
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 AutoSize = true
             };
             parent.Controls.Add(lbl);
@@ -536,7 +546,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             );
             dgvSach.Rows[newIdx].Tag = new SachExtra { MoTa = txtMoTa.Text.Trim(), AnhPath = currentImagePath };
 
-            MessageBox.Show("Đã ghi sổ ấn phẩm mới thành công!", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Thêm sách thành công.", "Thư viện", MessageBoxButtons.OK, MessageBoxIcon.Information);
             ClearForm();
         }
 
@@ -544,7 +554,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         {
             if (string.IsNullOrEmpty(txtMaSach.Text) || dgvSach.CurrentRow == null)
             {
-                MessageBox.Show("Vui lòng chọn một ấn phẩm dưới bảng trước khi tu chỉnh!", "Nhắc nhở", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Vui lòng chọn sách cần chỉnh sửa.", "Nhắc nhở", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -578,7 +588,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         {
             if (string.IsNullOrEmpty(txtMaSach.Text) || dgvSach.CurrentRow == null)
             {
-                MessageBox.Show("Vui lòng chọn ấn phẩm cần lưu kho ẩn!", "Nhắc nhở", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Vui lòng chọn sách cần ẩn.", "Nhắc nhở", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -587,8 +597,8 @@ namespace QuanLyThuVien.Desktop.UserControls
             string canhBao = slMuon > 0 ? $"\n\nLƯU Ý: đang có {slMuon} cuốn được độc giả mượn chưa trả." : "";
 
             DialogResult confirm = MessageBox.Show(
-                $"Bạn có chắc muốn chuyển sách [{txtTenSach.Text}] sang trạng thái Lưu kho ẩn (Soft Delete)?\nDữ liệu phiếu mượn cũ vẫn sẽ được bảo toàn.{canhBao}",
-                "Xác nhận xóa mềm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                $"Bạn có chắc muốn chuyển sách [{txtTenSach.Text}] sang trạng thái ẩn?\nDữ liệu phiếu mượn cũ vẫn sẽ được bảo toàn.{canhBao}",
+                "Xác nhận ẩn sách", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
             if (confirm == DialogResult.Yes)
             {

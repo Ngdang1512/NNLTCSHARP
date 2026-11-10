@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -6,11 +6,11 @@ namespace QuanLyThuVien.Desktop.UserControls
 {
     public partial class TacGiaTheLoaiControl : UserControl
     {
-        private readonly Color PaperCream = Color.FromArgb(247, 243, 233);
-        private readonly Color CardBg = Color.FromArgb(255, 252, 245);
-        private readonly Color WoodDark = Color.FromArgb(44, 30, 22);
-        private readonly Color Burgundy = Color.FromArgb(122, 40, 34);
-        private readonly Color ForestGreen = Color.FromArgb(45, 106, 79);
+        private readonly Color PageBackground = UI.AppTheme.Background;
+        private readonly Color SurfaceColor = UI.AppTheme.Surface;
+        private readonly Color TextColor = UI.AppTheme.Text;
+        private readonly Color AccentColor = UI.AppTheme.Text;
+        private readonly Color PrimaryColor = UI.AppTheme.Primary;
 
         // Nửa trái: Bảng TheLoai
         private TextBox txtMaTheLoai, txtTenTheLoai, txtMoTaTL;
@@ -26,13 +26,13 @@ namespace QuanLyThuVien.Desktop.UserControls
             SetupSplitUI();
             ApDungGioiHanNhap();
             LoadMockData();
-            UI.ScrollableView.Configure(this, new Size(1060, 560));
+            UI.ScrollableView.Configure(this, new Size(1000, 560));
         }
 
         private void SetupSplitUI()
         {
             this.Dock = DockStyle.Fill;
-            this.BackColor = PaperCream;
+            this.BackColor = PageBackground;
             this.Padding = new Padding(18);
 
             // Dùng TableLayoutPanel chia đôi màn hình 50% - 50%
@@ -41,7 +41,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1,
-                BackColor = PaperCream
+                BackColor = PageBackground
             };
             tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46F));
             tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54F));
@@ -52,7 +52,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlTheLoai = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle,
                 Margin = new Padding(0, 0, 10, 0),
                 Padding = new Padding(12)
@@ -61,9 +61,9 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlTLTop = new Panel { Dock = DockStyle.Top, Height = 215 };
             Label lblTLTitle = new Label
             {
-                Text = "🔖 Danh Mục Thể Loại (Bảng TheLoai)",
+                Text = "Thể loại",
                 Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                ForeColor = Burgundy,
+                ForeColor = AccentColor,
                 Location = new Point(5, 5),
                 AutoSize = true
             };
@@ -72,7 +72,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             AddLabel(pnlTLTop, "Mã TL:", 5, 38);
             txtMaTheLoai = AddTextBox(pnlTLTop, 85, 35, 90);
             txtMaTheLoai.ReadOnly = true;
-            txtMaTheLoai.BackColor = Color.FromArgb(235, 230, 220);
+            txtMaTheLoai.BackColor = UI.AppTheme.Background;
             txtMaTheLoai.PlaceholderText = "Tự động";
 
             AddLabel(pnlTLTop, "Tên TL (*):", 5, 74);
@@ -85,16 +85,16 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Size = new Size(280, 48),
                 Multiline = true,
                 Font = new Font("Segoe UI", 9.5f),
-                BackColor = Color.FromArgb(255, 253, 248),
+                BackColor = UI.AppTheme.Surface,
                 BorderStyle = BorderStyle.FixedSingle
             };
             pnlTLTop.Controls.Add(txtMoTaTL);
 
-            FlowLayoutPanel flpTLBtns = new FlowLayoutPanel { Location = new Point(5, 165), Size = new Size(420, 40) };
-            Button btnThemTL = CreateMiniButton("➕ Thêm", ForestGreen);
-            Button btnSuaTL = CreateMiniButton("✏️ Sửa", Color.FromArgb(180, 120, 20));
-            Button btnXoaTL = CreateMiniButton("🗃️ Ẩn (Xóa)", Burgundy);
-            Button btnMoiTL = CreateMiniButton("🔄 Mới", Color.FromArgb(90, 75, 65));
+            FlowLayoutPanel flpTLBtns = new FlowLayoutPanel { Location = new Point(5, 165), Size = new Size(390, 40) };
+            Button btnThemTL = CreateMiniButton("Thêm", true);
+            Button btnSuaTL = CreateMiniButton("Sửa");
+            Button btnXoaTL = CreateMiniButton("Ẩn");
+            Button btnMoiTL = CreateMiniButton("Nhập mới");
 
             btnThemTL.Click += BtnThemTL_Click;
             btnSuaTL.Click += BtnSuaTL_Click;
@@ -107,12 +107,13 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvTheLoai = CreateStyledGrid();
             dgvTheLoai.Columns.Add("MaTL", "Mã TL");
             dgvTheLoai.Columns["MaTL"].FillWeight = 45;
-            dgvTheLoai.Columns.Add("TenTL", "Tên Thể Loại");
+            dgvTheLoai.Columns.Add("TenTL", "Tên thể loại");
             dgvTheLoai.Columns["TenTL"].FillWeight = 120;
-            dgvTheLoai.Columns.Add("MoTa", "Mô Tả");
+            dgvTheLoai.Columns.Add("MoTa", "Mô tả");
             dgvTheLoai.Columns["MoTa"].FillWeight = 150;
-            dgvTheLoai.Columns.Add("TrangThai", "Trạng Thái");
+            dgvTheLoai.Columns.Add("TrangThai", "Trạng thái");
             dgvTheLoai.Columns["TrangThai"].FillWeight = 70;
+            dgvTheLoai.Columns["MoTa"].Visible = false;
             UI.GridSelection.Bind(dgvTheLoai, row =>
             {
                 txtMaTheLoai.Text = row.Cells["MaTL"].Value?.ToString();
@@ -129,7 +130,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlTacGia = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle,
                 Margin = new Padding(10, 0, 0, 0),
                 Padding = new Padding(12)
@@ -138,9 +139,9 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlTGTop = new Panel { Dock = DockStyle.Top, Height = 215 };
             Label lblTGTitle = new Label
             {
-                Text = "✒️ Hồ Sơ Tác Giả (Bảng TacGia)",
+                Text = "Tác giả",
                 Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                ForeColor = Burgundy,
+                ForeColor = AccentColor,
                 Location = new Point(5, 5),
                 AutoSize = true
             };
@@ -149,7 +150,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             AddLabel(pnlTGTop, "Mã TG:", 5, 38);
             txtMaTacGia = AddTextBox(pnlTGTop, 90, 35, 80);
             txtMaTacGia.ReadOnly = true;
-            txtMaTacGia.BackColor = Color.FromArgb(235, 230, 220);
+            txtMaTacGia.BackColor = UI.AppTheme.Background;
             txtMaTacGia.PlaceholderText = "Tự động";
 
             AddLabel(pnlTGTop, "Quốc tịch:", 185, 38);
@@ -165,16 +166,16 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Size = new Size(330, 48),
                 Multiline = true,
                 Font = new Font("Segoe UI", 9.5f),
-                BackColor = Color.FromArgb(255, 253, 248),
+                BackColor = UI.AppTheme.Surface,
                 BorderStyle = BorderStyle.FixedSingle
             };
             pnlTGTop.Controls.Add(txtGioiThieuTG);
 
             FlowLayoutPanel flpTGBtns = new FlowLayoutPanel { Location = new Point(5, 165), Size = new Size(450, 40) };
-            Button btnThemTG = CreateMiniButton("➕ Thêm", ForestGreen);
-            Button btnSuaTG = CreateMiniButton("✏️ Sửa", Color.FromArgb(180, 120, 20));
-            Button btnXoaTG = CreateMiniButton("🗃️ Ẩn (Xóa)", Burgundy);
-            Button btnMoiTG = CreateMiniButton("🔄 Mới", Color.FromArgb(90, 75, 65));
+            Button btnThemTG = CreateMiniButton("Thêm", true);
+            Button btnSuaTG = CreateMiniButton("Sửa");
+            Button btnXoaTG = CreateMiniButton("Ẩn");
+            Button btnMoiTG = CreateMiniButton("Nhập mới");
 
             btnThemTG.Click += BtnThemTG_Click;
             btnSuaTG.Click += BtnSuaTG_Click;
@@ -187,14 +188,15 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvTacGia = CreateStyledGrid();
             dgvTacGia.Columns.Add("MaTG", "Mã TG");
             dgvTacGia.Columns["MaTG"].FillWeight = 45;
-            dgvTacGia.Columns.Add("TenTG", "Tên Tác Giả");
+            dgvTacGia.Columns.Add("TenTG", "Tên tác giả");
             dgvTacGia.Columns["TenTG"].FillWeight = 120;
-            dgvTacGia.Columns.Add("QuocTich", "Quốc Tịch");
+            dgvTacGia.Columns.Add("QuocTich", "Quốc tịch");
             dgvTacGia.Columns["QuocTich"].FillWeight = 80;
             dgvTacGia.Columns.Add("GioiThieu", "Tiểu Sử / Giới Thiệu");
             dgvTacGia.Columns["GioiThieu"].FillWeight = 140;
-            dgvTacGia.Columns.Add("TrangThai", "Trạng Thái");
+            dgvTacGia.Columns.Add("TrangThai", "Trạng thái");
             dgvTacGia.Columns["TrangThai"].FillWeight = 70;
+            dgvTacGia.Columns["GioiThieu"].Visible = false;
             UI.GridSelection.Bind(dgvTacGia, row =>
             {
                 txtMaTacGia.Text = row.Cells["MaTG"].Value?.ToString();
@@ -217,7 +219,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             DataGridView dgv = new DataGridView
             {
                 Dock = DockStyle.Fill,
-                BackgroundColor = CardBg,
+                BackgroundColor = SurfaceColor,
                 BorderStyle = BorderStyle.None,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -229,17 +231,17 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Font = new Font("Segoe UI", 9.5f),
                 ColumnHeadersHeight = 36,
                 RowTemplate = { Height = 30 },
-                GridColor = Color.FromArgb(225, 215, 195)
+                GridColor = UI.AppTheme.Border
             };
 
-            dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(74, 53, 37);
-            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(245, 235, 215);
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = UI.AppTheme.Background;
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = UI.AppTheme.Text;
             dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
 
-            dgv.DefaultCellStyle.BackColor = CardBg;
-            dgv.DefaultCellStyle.ForeColor = WoodDark;
-            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(215, 195, 160);
-            dgv.DefaultCellStyle.SelectionForeColor = WoodDark;
+            dgv.DefaultCellStyle.BackColor = SurfaceColor;
+            dgv.DefaultCellStyle.ForeColor = TextColor;
+            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(226, 240, 238);
+            dgv.DefaultCellStyle.SelectionForeColor = TextColor;
             return dgv;
         }
 
@@ -250,7 +252,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Text = text,
                 Location = new Point(x, y),
                 Font = new Font("Segoe UI", 9, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 AutoSize = true
             });
         }
@@ -262,27 +264,28 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(x, y),
                 Width = width,
                 Font = new Font("Segoe UI", 9.5f),
-                BackColor = Color.FromArgb(255, 253, 248),
+                BackColor = UI.AppTheme.Surface,
                 BorderStyle = BorderStyle.FixedSingle
             };
             parent.Controls.Add(txt);
             return txt;
         }
 
-        private Button CreateMiniButton(string text, Color bg)
+        private Button CreateMiniButton(string text, bool primary = false)
         {
             Button btn = new Button
             {
                 Text = text,
-                Size = new Size(92, 32),
+                Size = new Size(88, 34),
                 Margin = new Padding(0, 0, 8, 0),
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                BackColor = bg,
+                BackColor = UI.AppTheme.Surface,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            btn.FlatAppearance.BorderSize = 0;
+            UI.AppTheme.StyleButton(btn, primary);
+            btn.Font = new Font("Segoe UI", 9, FontStyle.Bold);
             return btn;
         }
 
@@ -385,11 +388,11 @@ namespace QuanLyThuVien.Desktop.UserControls
             }
             string ten = dgvTheLoai.CurrentRow.Cells["TenTL"].Value?.ToString() ?? "";
             // TODO(API): chặn ẩn nếu vẫn còn sách đang dùng thể loại này
-            if (MessageBox.Show($"Chuyển thể loại [{ten}] sang trạng thái Ẩn (xóa mềm)?", "Xác nhận xóa mềm",
+            if (MessageBox.Show($"Chuyển thể loại [{ten}] sang trạng thái Ẩn (xóa mềm)?", "Xác nhận ẩn sách",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             dgvTheLoai.CurrentRow.Cells["TrangThai"].Value = "Đã ẩn";
-            MessageBox.Show("Đã chuyển Thể loại sang trạng thái Ẩn (IsDeleted = 1)!", "Xóa mềm", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Đã ẩn thể loại.", "Cập nhật danh mục", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         // --- SỰ KIỆN TÁC GIẢ ---
@@ -445,11 +448,11 @@ namespace QuanLyThuVien.Desktop.UserControls
             }
             string ten = dgvTacGia.CurrentRow.Cells["TenTG"].Value?.ToString() ?? "";
             // TODO(API): chặn ẩn nếu vẫn còn sách đang dùng tác giả này
-            if (MessageBox.Show($"Chuyển tác giả [{ten}] sang trạng thái Ẩn (xóa mềm)?", "Xác nhận xóa mềm",
+            if (MessageBox.Show($"Chuyển tác giả [{ten}] sang trạng thái Ẩn (xóa mềm)?", "Xác nhận ẩn sách",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             dgvTacGia.CurrentRow.Cells["TrangThai"].Value = "Đã ẩn";
-            MessageBox.Show("Đã chuyển Tác giả sang trạng thái Ẩn (IsDeleted = 1)!", "Xóa mềm", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Đã ẩn tác giả.", "Cập nhật danh mục", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

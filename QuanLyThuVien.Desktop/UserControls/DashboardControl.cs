@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 
 namespace QuanLyThuVien.Desktop.UserControls;
 
@@ -103,21 +103,27 @@ public partial class DashboardControl : UserControl
             Dock = DockStyle.Fill, BackColor = UI.AppTheme.Surface, Margin = new Padding(0, 0, 12, 16),
             Padding = new Padding(18, 16, 12, 12)
         };
-        card.Controls.Add(new Label
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        layout.Controls.Add(new Label
         {
-            Text = subtitle, Dock = DockStyle.Bottom, Height = 24,
+            Text = subtitle, Dock = DockStyle.Fill, AutoEllipsis = true, Margin = Padding.Empty,
             Font = new Font("Segoe UI", 9), ForeColor = UI.AppTheme.Muted
-        });
-        card.Controls.Add(new Label
+        }, 0, 2);
+        layout.Controls.Add(new Label
         {
             Text = value, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 28, FontStyle.Bold),
-            ForeColor = accent, TextAlign = ContentAlignment.MiddleLeft
-        });
-        card.Controls.Add(new Label
+            ForeColor = accent, TextAlign = ContentAlignment.MiddleLeft, Margin = Padding.Empty
+        }, 0, 1);
+        layout.Controls.Add(new Label
         {
-            Text = title, Dock = DockStyle.Top, Height = 24,
+            Text = title, Dock = DockStyle.Fill, AutoEllipsis = true, Margin = Padding.Empty,
             Font = new Font("Segoe UI", 10), ForeColor = UI.AppTheme.Muted
-        });
+        }, 0, 0);
+        card.Controls.Add(layout);
         return card;
     }
 }

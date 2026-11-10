@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
@@ -7,11 +7,11 @@ namespace QuanLyThuVien.Desktop.UserControls
 {
     public partial class DocGiaControl : UserControl
     {
-        private readonly Color PaperCream = Color.FromArgb(247, 243, 233);
-        private readonly Color CardBg = Color.FromArgb(255, 252, 245);
-        private readonly Color WoodDark = Color.FromArgb(44, 30, 22);
-        private readonly Color Burgundy = Color.FromArgb(122, 40, 34);
-        private readonly Color ForestGreen = Color.FromArgb(45, 106, 79);
+        private readonly Color PageBackground = UI.AppTheme.Background;
+        private readonly Color SurfaceColor = UI.AppTheme.Surface;
+        private readonly Color TextColor = UI.AppTheme.Text;
+        private readonly Color AccentColor = UI.AppTheme.Text;
+        private readonly Color PrimaryColor = UI.AppTheme.Primary;
 
         // Controls bám sát bảng DocGia
         private TextBox txtMaDocGia;
@@ -40,7 +40,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private void SetupDocGiaUI()
         {
             this.Dock = DockStyle.Fill;
-            this.BackColor = PaperCream;
+            this.BackColor = PageBackground;
             this.Padding = new Padding(20);
 
             // ==========================================
@@ -50,25 +50,25 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Dock = DockStyle.Top,
                 Height = 235,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle
             };
 
             Label lblTitle = new Label
             {
-                Text = "🪪 Hồ sơ Đăng ký & Quản lý Thẻ Độc Giả (Bảng DocGia)",
+                Text = "Thông tin độc giả",
                 Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
-                ForeColor = Burgundy,
+                ForeColor = AccentColor,
                 Location = new Point(15, 10),
                 AutoSize = true
             };
             pnlForm.Controls.Add(lblTitle);
 
             // Cột 1: Mã ĐG, Họ tên, Ngày sinh, Giới tính
-            AddLabel(pnlForm, "Mã thẻ ĐG:", 15, 45);
+            AddLabel(pnlForm, "Mã độc giả:", 15, 45);
             txtMaDocGia = AddTextBox(pnlForm, 105, 42, 95);
             txtMaDocGia.ReadOnly = true;
-            txtMaDocGia.BackColor = Color.FromArgb(235, 230, 220);
+            txtMaDocGia.BackColor = UI.AppTheme.Background;
             txtMaDocGia.PlaceholderText = "Tự động";
 
             AddLabel(pnlForm, "Giới tính:", 215, 45);
@@ -93,7 +93,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(105, 122),
                 Width = 135,
                 Font = new Font("Segoe UI", 10),
-                Format = DateTimePickerFormat.Short,
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy",
                 Value = new DateTime(2005, 1, 1)
             };
             pnlForm.Controls.Add(dtpNgaySinh);
@@ -109,13 +109,13 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(785, 42),
                 Width = 130,
                 Font = new Font("Segoe UI", 10),
-                Format = DateTimePickerFormat.Short,
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy",
                 Value = DateTime.Now,
                 Enabled = false
             };
             pnlForm.Controls.Add(dtpNgayDangKy);
 
-            AddLabel(pnlForm, "Email (Unique):", 420, 85);
+            AddLabel(pnlForm, "Email:", 420, 85);
             txtEmail = AddTextBox(pnlForm, 520, 82, 200);
             txtEmail.MaxLength = 150;      // DocGia.Email varchar(150)
 
@@ -143,10 +143,10 @@ namespace QuanLyThuVien.Desktop.UserControls
                 WrapContents = false
             };
 
-            Button btnThem = CreateButton("➕ Cấp Thẻ Mới (Thêm)", ForestGreen);
-            Button btnSua = CreateButton("✏️ Cập Nhật Hồ Sơ", Color.FromArgb(180, 120, 20));
-            Button btnKhoaMo = CreateButton("🔒 Khóa / Mở Thẻ", Burgundy);
-            Button btnLamMoi = CreateButton("🔄 Làm Mới Form", Color.FromArgb(90, 75, 65));
+            Button btnThem = CreateButton("Thêm độc giả", true);
+            Button btnSua = CreateButton("Lưu thay đổi");
+            Button btnKhoaMo = CreateButton("Khóa / mở thẻ");
+            Button btnLamMoi = CreateButton("Nhập mới");
 
             btnThem.Click += BtnThem_Click;
             btnSua.Click += BtnSua_Click;
@@ -163,22 +163,23 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Dock = DockStyle.Top,
                 Height = 52,
-                BackColor = PaperCream
+                BackColor = PageBackground
             };
 
             Label lblTim = new Label
             {
-                Text = "🔍 Tìm độc giả (Họ tên / SĐT / Email):",
+                Text = "Tìm độc giả:",
                 Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 Location = new Point(5, 16),
                 AutoSize = true
             };
 
             txtTimKiem = new TextBox
             {
-                Location = new Point(275, 13),
-                Width = 240,
+                Location = new Point(140, 13),
+                Width = 340,
+                PlaceholderText = "Họ tên, số điện thoại, email...",
                 Font = new Font("Segoe UI", 10)
             };
             txtTimKiem.TextChanged += (s, e) => FilterGrid();
@@ -187,7 +188,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Text = "Trạng thái thẻ:",
                 Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 Location = new Point(535, 16),
                 AutoSize = true
             };
@@ -211,7 +212,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlGrid = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle,
                 Padding = new Padding(10)
             };
@@ -219,7 +220,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvDocGia = new DataGridView
             {
                 Dock = DockStyle.Fill,
-                BackgroundColor = CardBg,
+                BackgroundColor = SurfaceColor,
                 BorderStyle = BorderStyle.None,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -231,27 +232,27 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Font = new Font("Segoe UI", 9.5f),
                 ColumnHeadersHeight = 38,
                 RowTemplate = { Height = 32 },
-                GridColor = Color.FromArgb(225, 215, 195)
+                GridColor = UI.AppTheme.Border
             };
 
-            dgvDocGia.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(74, 53, 37);
-            dgvDocGia.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(245, 235, 215);
+            dgvDocGia.ColumnHeadersDefaultCellStyle.BackColor = UI.AppTheme.Background;
+            dgvDocGia.ColumnHeadersDefaultCellStyle.ForeColor = UI.AppTheme.Text;
             dgvDocGia.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
 
-            dgvDocGia.DefaultCellStyle.BackColor = CardBg;
-            dgvDocGia.DefaultCellStyle.ForeColor = WoodDark;
-            dgvDocGia.DefaultCellStyle.SelectionBackColor = Color.FromArgb(215, 195, 160);
-            dgvDocGia.DefaultCellStyle.SelectionForeColor = WoodDark;
+            dgvDocGia.DefaultCellStyle.BackColor = SurfaceColor;
+            dgvDocGia.DefaultCellStyle.ForeColor = TextColor;
+            dgvDocGia.DefaultCellStyle.SelectionBackColor = Color.FromArgb(226, 240, 238);
+            dgvDocGia.DefaultCellStyle.SelectionForeColor = TextColor;
 
             dgvDocGia.Columns.Add("MaDocGia", "Mã ĐG");
             dgvDocGia.Columns["MaDocGia"].FillWeight = 50;
-            dgvDocGia.Columns.Add("HoTen", "Họ và Tên");
+            dgvDocGia.Columns.Add("HoTen", "Họ và tên");
             dgvDocGia.Columns["HoTen"].FillWeight = 130;
             dgvDocGia.Columns.Add("NgaySinh", "Ngày Sinh");
             dgvDocGia.Columns["NgaySinh"].FillWeight = 75;
             dgvDocGia.Columns.Add("GioiTinh", "Giới Tính");
             dgvDocGia.Columns["GioiTinh"].FillWeight = 55;
-            dgvDocGia.Columns.Add("SoDienThoai", "Số Điện Thoại");
+            dgvDocGia.Columns.Add("SoDienThoai", "Điện thoại");
             dgvDocGia.Columns["SoDienThoai"].FillWeight = 85;
             dgvDocGia.Columns.Add("Email", "Email");
             dgvDocGia.Columns["Email"].FillWeight = 130;
@@ -259,9 +260,11 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvDocGia.Columns["DiaChi"].FillWeight = 140;
             dgvDocGia.Columns.Add("NgayDangKy", "Ngày ĐK");
             dgvDocGia.Columns["NgayDangKy"].FillWeight = 75;
-            dgvDocGia.Columns.Add("TrangThai", "Trạng Thái");
+            dgvDocGia.Columns.Add("TrangThai", "Trạng thái");
             dgvDocGia.Columns["TrangThai"].FillWeight = 75;
 
+            foreach (string column in new[] { "NgaySinh", "GioiTinh", "DiaChi", "NgayDangKy" })
+                dgvDocGia.Columns[column].Visible = false;
             UI.GridSelection.Bind(dgvDocGia, LoadSelectedDocGia, () => txtMaDocGia.Clear(), btnSua, btnKhoaMo);
             pnlGrid.Controls.Add(dgvDocGia);
 
@@ -277,7 +280,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Text = text,
                 Location = new Point(x, y),
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 AutoSize = true
             });
         }
@@ -289,14 +292,14 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(x, y),
                 Width = width,
                 Font = new Font("Segoe UI", 10),
-                BackColor = Color.FromArgb(255, 253, 248),
+                BackColor = UI.AppTheme.Surface,
                 BorderStyle = BorderStyle.FixedSingle
             };
             parent.Controls.Add(txt);
             return txt;
         }
 
-        private Button CreateButton(string text, Color bg)
+        private Button CreateButton(string text, bool primary = false)
         {
             Button btn = new Button
             {
@@ -304,12 +307,12 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Size = new Size(195, 36),
                 Margin = new Padding(0, 0, 12, 0),
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                BackColor = bg,
+                BackColor = UI.AppTheme.Surface,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            btn.FlatAppearance.BorderSize = 0;
+            UI.AppTheme.StyleButton(btn, primary);
             return btn;
         }
 
@@ -360,7 +363,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                     string rowEmail = row.Cells["Email"].Value?.ToString();
                     if (rowId != currentId && string.Equals(rowEmail, email, StringComparison.OrdinalIgnoreCase))
                     {
-                        MessageBox.Show("Email này đã được đăng ký cho một độc giả khác (Vi phạm Unique Index)!", "Trùng dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Email này đã được đăng ký cho một độc giả khác.", "Trùng dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return false;
                     }
                 }

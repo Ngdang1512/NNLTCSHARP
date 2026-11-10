@@ -163,6 +163,7 @@ namespace QuanLyThuVien.Desktop.Forms
 
             lblHeaderTitle = new Label
             {
+                UseMnemonic = false,
                 Text = "Tổng quan",
                 Font = new Font("Segoe UI", 15, FontStyle.Bold),
                 ForeColor = SidebarBackground,

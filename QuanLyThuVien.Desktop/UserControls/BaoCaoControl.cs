@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Text;
@@ -8,11 +8,11 @@ namespace QuanLyThuVien.Desktop.UserControls
 {
     public partial class BaoCaoControl : UserControl
     {
-        private readonly Color PaperCream = Color.FromArgb(247, 243, 233);
-        private readonly Color CardBg = Color.FromArgb(255, 252, 245);
-        private readonly Color WoodDark = Color.FromArgb(44, 30, 22);
-        private readonly Color Burgundy = Color.FromArgb(122, 40, 34);
-        private readonly Color ForestGreen = Color.FromArgb(45, 106, 79);
+        private readonly Color PageBackground = UI.AppTheme.Background;
+        private readonly Color SurfaceColor = UI.AppTheme.Surface;
+        private readonly Color TextColor = UI.AppTheme.Text;
+        private readonly Color AccentColor = UI.AppTheme.Text;
+        private readonly Color PrimaryColor = UI.AppTheme.Primary;
 
         private ComboBox cboLoaiBaoCao;
         private DateTimePicker dtpTuNgay;
@@ -31,7 +31,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private void SetupBaoCaoUI()
         {
             this.Dock = DockStyle.Fill;
-            this.BackColor = PaperCream;
+            this.BackColor = PageBackground;
             this.Padding = new Padding(20);
 
             // ==========================================
@@ -41,16 +41,16 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Dock = DockStyle.Top,
                 Height = 135,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle,
                 Padding = new Padding(15)
             };
 
             Label lblTitle = new Label
             {
-                Text = "📊 Trích Xuất Sổ Báo Cáo & Thống Kê Nghiệp Vụ",
+                Text = "Báo cáo thư viện",
                 Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
-                ForeColor = Burgundy,
+                ForeColor = AccentColor,
                 Location = new Point(15, 12),
                 AutoSize = true
             };
@@ -60,7 +60,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Text = "Loại báo cáo:",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 Location = new Point(15, 55),
                 AutoSize = true
             };
@@ -73,9 +73,9 @@ namespace QuanLyThuVien.Desktop.UserControls
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
             cboLoaiBaoCao.Items.AddRange(new object[] {
-                "1. Danh sách Sách đang mượn & Quá hạn",
-                "2. Thống kê Sách mượn nhiều nhất (Top Ấn phẩm)",
-                "3. Báo cáo Thu tiền phạt quá hạn / hư hỏng"
+                "Sách đang mượn & quá hạn",
+                "Sách được mượn nhiều",
+                "Tiền phạt"
             });
             cboLoaiBaoCao.SelectedIndex = 0;
             cboLoaiBaoCao.SelectedIndexChanged += (s, e) => { if (KiemTraKhoangNgay()) LoadReportData(cboLoaiBaoCao.SelectedIndex); };
@@ -84,7 +84,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Text = "Từ ngày:",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 Location = new Point(390, 55),
                 AutoSize = true
             };
@@ -94,7 +94,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(455, 52),
                 Width = 115,
                 Font = new Font("Segoe UI", 9.5f),
-                Format = DateTimePickerFormat.Short,
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy",
                 Value = new DateTime(2026, 10, 1)
             };
 
@@ -102,7 +102,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Text = "Đến ngày:",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 Location = new Point(585, 55),
                 AutoSize = true
             };
@@ -112,13 +112,13 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Location = new Point(660, 52),
                 Width = 115,
                 Font = new Font("Segoe UI", 9.5f),
-                Format = DateTimePickerFormat.Short,
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy",
                 Value = DateTime.Now
             };
 
             Button btnLoc = new Button
             {
-                Text = "🔍 Lọc Dữ Liệu",
+                Text = "Lọc dữ liệu",
                 Location = new Point(110, 90), // Hàng thứ 2 để không bị tràn khỏi panel khi cửa sổ hẹp
                 Size = new Size(130, 34),
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
@@ -127,21 +127,21 @@ namespace QuanLyThuVien.Desktop.UserControls
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            btnLoc.FlatAppearance.BorderSize = 0;
+            UI.AppTheme.StyleButton(btnLoc);
             btnLoc.Click += (s, e) => { if (KiemTraKhoangNgay()) LoadReportData(cboLoaiBaoCao.SelectedIndex); };
 
             Button btnXuatExcel = new Button
             {
-                Text = "📥 Xuất Báo Cáo (.CSV)",
+                Text = "Xuất CSV",
                 Location = new Point(255, 90),
                 Size = new Size(185, 34),
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-                BackColor = ForestGreen,
+                BackColor = PrimaryColor,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand
             };
-            btnXuatExcel.FlatAppearance.BorderSize = 0;
+            UI.AppTheme.StyleButton(btnXuatExcel, true);
             btnXuatExcel.Click += BtnXuatExcel_Click;
 
             pnlFilter.Controls.AddRange(new Control[] {
@@ -155,16 +155,16 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 Dock = DockStyle.Bottom,
                 Height = 65,
-                BackColor = Color.FromArgb(238, 230, 212),
+                BackColor = UI.AppTheme.Background,
                 BorderStyle = BorderStyle.FixedSingle,
                 Padding = new Padding(15, 10, 15, 0)
             };
 
             lblTongKet = new Label
             {
-                Text = "✒️ Tổng kết: Đang hiển thị 0 dòng dữ liệu.",
-                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold | FontStyle.Italic),
-                ForeColor = Burgundy,
+                Text = "Tổng kết: Đang hiển thị 0 dòng dữ liệu.",
+                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+                ForeColor = AccentColor,
                 AutoSize = false,
                 Dock = DockStyle.Fill
             };
@@ -176,7 +176,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             Panel pnlGrid = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = CardBg,
+                BackColor = SurfaceColor,
                 BorderStyle = BorderStyle.FixedSingle,
                 Padding = new Padding(12)
             };
@@ -184,7 +184,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             dgvBaoCao = new DataGridView
             {
                 Dock = DockStyle.Fill,
-                BackgroundColor = CardBg,
+                BackgroundColor = SurfaceColor,
                 BorderStyle = BorderStyle.None,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -195,17 +195,17 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Font = new Font("Segoe UI", 9.5f),
                 ColumnHeadersHeight = 38,
                 RowTemplate = { Height = 32 },
-                GridColor = Color.FromArgb(225, 215, 195)
+                GridColor = UI.AppTheme.Border
             };
 
-            dgvBaoCao.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(74, 53, 37);
-            dgvBaoCao.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(245, 235, 215);
+            dgvBaoCao.ColumnHeadersDefaultCellStyle.BackColor = UI.AppTheme.Background;
+            dgvBaoCao.ColumnHeadersDefaultCellStyle.ForeColor = UI.AppTheme.Text;
             dgvBaoCao.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
 
-            dgvBaoCao.DefaultCellStyle.BackColor = CardBg;
-            dgvBaoCao.DefaultCellStyle.ForeColor = WoodDark;
-            dgvBaoCao.DefaultCellStyle.SelectionBackColor = Color.FromArgb(215, 195, 160);
-            dgvBaoCao.DefaultCellStyle.SelectionForeColor = WoodDark;
+            dgvBaoCao.DefaultCellStyle.BackColor = SurfaceColor;
+            dgvBaoCao.DefaultCellStyle.ForeColor = TextColor;
+            dgvBaoCao.DefaultCellStyle.SelectionBackColor = Color.FromArgb(226, 240, 238);
+            dgvBaoCao.DefaultCellStyle.SelectionForeColor = TextColor;
 
             pnlGrid.Controls.Add(dgvBaoCao);
 
@@ -237,13 +237,13 @@ namespace QuanLyThuVien.Desktop.UserControls
             if (reportType == 0)
             {
                 // Báo cáo 1: Sách đang mượn & Quá hạn (lọc theo Ngày mượn)
-                dgvBaoCao.Columns.Add("MaPhieu", "Mã Phiếu");
-                dgvBaoCao.Columns.Add("DocGia", "Độc Giả");
-                dgvBaoCao.Columns.Add("SDT", "Điện Thoại");
-                dgvBaoCao.Columns.Add("TenSach", "Tên Ấn Phẩm");
-                dgvBaoCao.Columns.Add("NgayMuon", "Ngày Mượn");
-                dgvBaoCao.Columns.Add("HanTra", "Hạn Trả");
-                dgvBaoCao.Columns.Add("TinhTrang", "Tình Trạng");
+                dgvBaoCao.Columns.Add("MaPhieu", "Mã phiếu");
+                dgvBaoCao.Columns.Add("DocGia", "Độc giả");
+                dgvBaoCao.Columns.Add("SDT", "Điện thoại");
+                dgvBaoCao.Columns.Add("TenSach", "Tên sách");
+                dgvBaoCao.Columns.Add("NgayMuon", "Ngày mượn");
+                dgvBaoCao.Columns.Add("HanTra", "Hạn trả");
+                dgvBaoCao.Columns.Add("TinhTrang", "Tình trạng");
 
                 var mau = new (string Ma, string DG, string Sdt, string Sach, DateTime Muon, DateTime Han)[]
                 {
@@ -263,32 +263,32 @@ namespace QuanLyThuVien.Desktop.UserControls
                     if (ngayTre > 0) quaHan++;
                 }
 
-                lblTongKet.Text = $"✒️ Tổng kết: Có {tong} ấn phẩm đang lưu hành bên ngoài (Trong đó có {quaHan} ấn phẩm đã quá hạn cần thu hồi).";
+                lblTongKet.Text = $"Đang mượn: {tong} sách  ·  Quá hạn: {quaHan} sách";
             }
             else if (reportType == 1)
             {
                 // Báo cáo 2: Top Sách mượn nhiều (dữ liệu mẫu, chưa lọc theo ngày)
-                dgvBaoCao.Columns.Add("Hang", "Thứ Hạng");
-                dgvBaoCao.Columns.Add("MaSach", "Mã Sách");
-                dgvBaoCao.Columns.Add("TenSach", "Tên Ấn Phẩm");
-                dgvBaoCao.Columns.Add("TheLoai", "Thể Loại");
-                dgvBaoCao.Columns.Add("SoLuotMuon", "Tổng Lượt Mượn");
+                dgvBaoCao.Columns.Add("Hang", "Thứ hạng");
+                dgvBaoCao.Columns.Add("MaSach", "Mã sách");
+                dgvBaoCao.Columns.Add("TenSach", "Tên sách");
+                dgvBaoCao.Columns.Add("TheLoai", "Thể loại");
+                dgvBaoCao.Columns.Add("SoLuotMuon", "Lượt mượn");
 
                 dgvBaoCao.Rows.Add("Top 1", "S02", "Giáo trình Lập trình C# .NET", "Công nghệ thông tin", "48 lượt");
                 dgvBaoCao.Rows.Add("Top 2", "S01", "Clean Code - Mã Sạch", "Công nghệ thông tin", "35 lượt");
                 dgvBaoCao.Rows.Add("Top 3", "S03", "Nhà Giả Kim", "Văn học kinh điển", "29 lượt");
 
-                lblTongKet.Text = "✒️ Tổng kết: Nhóm sách [Công nghệ thông tin] chiếm tỷ trọng mượn đọc cao nhất (dữ liệu mẫu, chưa lọc theo ngày).";
+                lblTongKet.Text = "Công nghệ thông tin được mượn nhiều nhất. Số liệu minh họa, chưa lọc theo ngày.";
             }
             else
             {
                 // Báo cáo 3: Tiền phạt (lọc theo Ngày trả)
-                dgvBaoCao.Columns.Add("MaPhieu", "Mã Phiếu");
-                dgvBaoCao.Columns.Add("DocGia", "Độc Giả Nộp Phạt");
-                dgvBaoCao.Columns.Add("TenSach", "Ấn Phẩm Vi Phạm");
-                dgvBaoCao.Columns.Add("NgayTra", "Ngày Trả");
-                dgvBaoCao.Columns.Add("LyDo", "Lý Do Phạt");
-                dgvBaoCao.Columns.Add("SoTien", "Số Tiền Phạt (VNĐ)");
+                dgvBaoCao.Columns.Add("MaPhieu", "Mã phiếu");
+                dgvBaoCao.Columns.Add("DocGia", "Độc giả");
+                dgvBaoCao.Columns.Add("TenSach", "Sách vi phạm");
+                dgvBaoCao.Columns.Add("NgayTra", "Ngày trả");
+                dgvBaoCao.Columns.Add("LyDo", "Lý do");
+                dgvBaoCao.Columns.Add("SoTien", "Tiền phạt (đ)");
 
                 var mau = new (string Ma, string DG, string Sach, DateTime Tra, string LyDo, decimal Tien)[]
                 {
@@ -304,7 +304,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                     tongTien += m.Tien;
                 }
 
-                lblTongKet.Text = $"✒️ Tổng kết: Tổng doanh thu tiền phạt vi phạm trong kỳ báo cáo là {tongTien:N0} VNĐ.";
+                lblTongKet.Text = $"Tổng tiền phạt trong kỳ: {tongTien:N0} đ";
             }
         }
 

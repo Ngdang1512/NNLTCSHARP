@@ -9,12 +9,12 @@ namespace QuanLyThuVien.Desktop.UserControls
 {
     public partial class MuonTraControl : UserControl
     {
-        // Bảng màu Thư viện cổ điển
-        private readonly Color PaperCream = UI.AppTheme.Background;
-        private readonly Color CardBg = UI.AppTheme.Surface;
-        private readonly Color WoodDark = UI.AppTheme.Text;
-        private readonly Color Burgundy = UI.AppTheme.Primary;
-        private readonly Color ForestGreen = UI.AppTheme.Primary;
+        // Bảng màu giao diện dùng chung
+        private readonly Color PageBackground = UI.AppTheme.Background;
+        private readonly Color SurfaceColor = UI.AppTheme.Surface;
+        private readonly Color TextColor = UI.AppTheme.Text;
+        private readonly Color AccentColor = UI.AppTheme.Primary;
+        private readonly Color PrimaryColor = UI.AppTheme.Primary;
 
         // Controls Lập Phiếu Mượn Mới (Bảng PhieuMuon)
         private ComboBox cboDocGia;
@@ -79,10 +79,10 @@ namespace QuanLyThuVien.Desktop.UserControls
         private void SetupMuonTraUI()
         {
             Dock = DockStyle.Fill;
-            BackColor = PaperCream;
+            BackColor = PageBackground;
             Padding = new Padding(20);
 
-            var createLoan = new Panel { Dock = DockStyle.Top, Height = 212, BackColor = CardBg, Padding = new Padding(16) };
+            var createLoan = new Panel { Dock = DockStyle.Top, Height = 212, BackColor = SurfaceColor, Padding = new Padding(16) };
             var steps = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1 };
             steps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 29));
             steps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 39));
@@ -107,7 +107,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             clbSachMuon = new CheckedListBox
             {
                 Location = new Point(0, 40), Size = new Size(345, 130), Font = new Font("Segoe UI", 10),
-                BackColor = CardBg, BorderStyle = BorderStyle.FixedSingle, CheckOnClick = true,
+                BackColor = SurfaceColor, BorderStyle = BorderStyle.FixedSingle, CheckOnClick = true,
                 HorizontalScrollbar = true, AccessibleName = "Chọn sách cần mượn"
             };
             booksStep.Controls.Add(clbSachMuon);
@@ -146,7 +146,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             createLoan.Controls.Add(steps);
 
             var master = new Panel { Dock = DockStyle.Top, Height = 214, Padding = new Padding(0, 12, 0, 12) };
-            var masterBox = new Panel { Dock = DockStyle.Fill, BackColor = CardBg, Padding = new Padding(12) };
+            var masterBox = new Panel { Dock = DockStyle.Fill, BackColor = SurfaceColor, Padding = new Padding(12) };
             var filters = new Panel { Dock = DockStyle.Top, Height = 44 };
             AddLabel(filters, "Phiếu mượn", 0, 8);
             txtTimPhieu = new TextBox
@@ -177,13 +177,13 @@ namespace QuanLyThuVien.Desktop.UserControls
             masterBox.Controls.Add(filters);
             master.Controls.Add(masterBox);
 
-            var detail = new Panel { Dock = DockStyle.Fill, BackColor = CardBg, Padding = new Padding(12) };
+            var detail = new Panel { Dock = DockStyle.Fill, BackColor = SurfaceColor, Padding = new Padding(12) };
             var returnAction = new Panel { Dock = DockStyle.Right, Width = 320, BackColor = UI.AppTheme.Background };
             AddLabel(returnAction, "Xác nhận trả sách", 12, 10);
             lblSachDangChon = new Label
             {
                 Text = "Chọn sách trong phiếu bên trái.", Location = new Point(12, 36), Size = new Size(296, 38),
-                Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = WoodDark, AutoEllipsis = true
+                Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = TextColor, AutoEllipsis = true
             };
             AddLabel(returnAction, "Ngày trả", 12, 86);
             dtpNgayTra = new DateTimePicker
@@ -226,7 +226,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             detailLeft.Controls.Add(new Label
             {
                 Text = "Sách trong phiếu đang chọn", Dock = DockStyle.Top, Height = 36,
-                Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = WoodDark
+                Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = TextColor
             });
             dgvChiTiet = CreateStyledGrid();
             dgvChiTiet.Columns.Add("MaSach", "Mã sách");
@@ -246,10 +246,10 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Name = "LoanTabs", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 10),
                 Padding = new Point(18, 10)
             };
-            var trackingPage = new TabPage("Theo dõi & trả sách") { BackColor = PaperCream };
+            var trackingPage = new TabPage("Theo dõi & trả sách") { BackColor = PageBackground };
             trackingPage.Controls.Add(detail);
             trackingPage.Controls.Add(master);
-            var createPage = new TabPage("Lập phiếu mượn") { BackColor = PaperCream };
+            var createPage = new TabPage("Lập phiếu mượn") { BackColor = PageBackground };
             createPage.Controls.Add(new Label
             {
                 Text = $"Mỗi phiếu tối đa {BusinessRules.SoSachToiDaMoiPhieu} sách. Thời hạn mượn tối đa {BusinessRules.SoNgayMuonToiDa} ngày.\nChỉ sách còn trong kho mới xuất hiện trong danh sách chọn.",
@@ -270,7 +270,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             DataGridView dgv = new DataGridView
             {
                 Dock = DockStyle.Fill,
-                BackgroundColor = CardBg,
+                BackgroundColor = SurfaceColor,
                 BorderStyle = BorderStyle.None,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -282,17 +282,17 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Font = new Font("Segoe UI", 9.5f),
                 ColumnHeadersHeight = 34,
                 RowTemplate = { Height = 30 },
-                GridColor = Color.FromArgb(225, 215, 195)
+                GridColor = UI.AppTheme.Border
             };
 
-            dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(74, 53, 37);
-            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(245, 235, 215);
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = UI.AppTheme.Background;
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = UI.AppTheme.Text;
             dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9, FontStyle.Bold);
 
-            dgv.DefaultCellStyle.BackColor = CardBg;
-            dgv.DefaultCellStyle.ForeColor = WoodDark;
-            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(215, 195, 160);
-            dgv.DefaultCellStyle.SelectionForeColor = WoodDark;
+            dgv.DefaultCellStyle.BackColor = SurfaceColor;
+            dgv.DefaultCellStyle.ForeColor = TextColor;
+            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(226, 240, 238);
+            dgv.DefaultCellStyle.SelectionForeColor = TextColor;
             return dgv;
         }
 
@@ -303,7 +303,7 @@ namespace QuanLyThuVien.Desktop.UserControls
                 Text = text,
                 Location = new Point(x, y),
                 Font = new Font("Segoe UI", 9, FontStyle.Bold),
-                ForeColor = WoodDark,
+                ForeColor = TextColor,
                 AutoSize = true
             });
         }

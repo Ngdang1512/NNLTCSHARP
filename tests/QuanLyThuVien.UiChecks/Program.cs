@@ -16,8 +16,8 @@ internal static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         ApplicationConfiguration.Initialize();
         Check("Book selection and edit actions", () => CheckSelection(new SachControl(), "dgvSach", "txtMaSach", "MaSach", "txtTenSach", "Chỉnh sửa", "Ẩn sách"));
-        Check("Reader selection and edit actions", () => CheckSelection(new DocGiaControl(), "dgvDocGia", "txtMaDocGia", "MaDocGia", "txtHoTen", "Cập Nhật", "Khóa / Mở"));
-        Check("Employee selection and edit actions", () => CheckSelection(new NhanVienControl("admin"), "dgvNhanVien", "txtMaNhanVien", "MaNV", "txtHoTen", "Cập Nhật", "Thu Hồi"));
+        Check("Reader selection and edit actions", () => CheckSelection(new DocGiaControl(), "dgvDocGia", "txtMaDocGia", "MaDocGia", "txtHoTen", "Lưu thay đổi", "Khóa / mở"));
+        Check("Employee selection and edit actions", () => CheckSelection(new NhanVienControl("admin"), "dgvNhanVien", "txtMaNhanVien", "MaNV", "txtHoTen", "Lưu thay đổi", "Khóa / mở"));
         Check("Category and author selection", CheckCatalogSelection);
         Check("Loan/return selection", CheckLoanSelection);
         Check("Navigation preserves data, draft and filters; closes cached views", CheckNavigation);
@@ -84,14 +84,18 @@ internal static class Program
         using var form = new MainForm(Roles.Admin, "admin");
         form.Show();
         Prepare(form);
-        foreach (var page in new[] { "Overview", "Books", "Catalog", "Readers", "Loans", "Staff", "Reports" })
+        void CapturePage(string filename)
         {
-            Click(NavigationButton(form, "nav" + page));
             Prepare(form);
             Application.DoEvents();
             using var bitmap = new Bitmap(form.Width, form.Height);
             form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
-            bitmap.Save(Path.Combine(directory, page + ".png"));
+            bitmap.Save(Path.Combine(directory, filename + ".png"));
+        }
+        foreach (var page in new[] { "Overview", "Books", "Catalog", "Readers", "Loans", "Staff", "Reports" })
+        {
+            Click(NavigationButton(form, "nav" + page));
+            CapturePage(page);
             if (page == "Overview")
             {
                 Click(ButtonContaining(form, "Mượn trả sách"));
@@ -100,6 +104,29 @@ internal static class Program
                 Click(ButtonContaining(form, "Quản lý sách"));
                 Assert(Field<Label>(form, "lblHeaderTitle").Text == "Quản lý sách", "Dashboard book shortcut did not navigate.");
                 Click(NavigationButton(form, "navOverview"));
+            }
+            else if (page == "Books")
+            {
+                var view = Field<Dictionary<Type, UserControl>>(form, "_views")[typeof(SachControl)];
+                var grid = Field<DataGridView>(view, "dgvSach");
+                grid.CurrentCell = grid.Rows[0].Cells[0];
+                Click(ButtonContaining(view, "Chỉnh sửa"));
+                Assert(Field<TextBox>(view, "txtTenSach").Visible, "Book editor did not open.");
+                CapturePage("BookEditor");
+                Click(ButtonContaining(view, "Hủy"));
+            }
+            else if (page == "Loans")
+            {
+                var view = Field<Dictionary<Type, UserControl>>(form, "_views")[typeof(MuonTraControl)];
+                var master = Field<DataGridView>(view, "dgvPhieuMuon");
+                master.CurrentCell = master.Rows[0].Cells[0];
+                var detail = Field<DataGridView>(view, "dgvChiTiet");
+                detail.CurrentCell = detail.Rows[0].Cells[0];
+                CapturePage("ReturnBook");
+                var tabs = Descendants(view).OfType<TabControl>().Single();
+                tabs.SelectedIndex = 1;
+                CapturePage("CreateLoan");
+                tabs.SelectedIndex = 0;
             }
         }
     }

@@ -20,6 +20,7 @@ internal sealed class SidebarButton : Button
     {
         _icon = icon;
         Text = text;
+        UseMnemonic = false;
         AccessibleName = text;
         Height = 46;
         MinimumSize = new Size(0, 46);

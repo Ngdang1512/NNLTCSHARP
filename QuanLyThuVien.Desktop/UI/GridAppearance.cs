@@ -52,6 +52,9 @@ internal static class GridAppearance
         column.MinimumWidth = column.Name switch
         {
             "TenSach" => 190,
+            "HoTen" or "TenTG" or "TenTL" => 140,
+            "Email" => 180,
+            "SoDienThoai" or "SDT" => 120,
             "TrangThai" or "TinhTrang" => 140,
             "NgayMuon" or "NgayTra" or "HanTra" => 110,
             "SoLuong" or "SoLuongCon" => 85,
