@@ -19,6 +19,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private TextBox txtMaNhanVien, txtHoTen, txtSoDienThoai, txtEmail;
         private TextBox txtTaiKhoan, txtMatKhau;
         private ComboBox cboChucVu;
+        private CheckBox chkHienMatKhau = null!;
 
         // Bảng danh sách
         private TextBox txtTimKiem;
@@ -90,8 +91,15 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             AddLabel(pnlForm, "Mật khẩu (*):", 420, 85);
             txtMatKhau = AddTextBox(pnlForm, 550, 82, 180);
-            txtMatKhau.PasswordChar = '●'; // Ẩn mật khẩu
+            txtMatKhau.UseSystemPasswordChar = true;
             txtMatKhau.MaxLength = 100;
+            chkHienMatKhau = new CheckBox
+            {
+                Text = "Hiện mật khẩu", Location = new Point(750, 83), AutoSize = true,
+                Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Muted
+            };
+            chkHienMatKhau.CheckedChanged += (s, e) => txtMatKhau.UseSystemPasswordChar = !chkHienMatKhau.Checked;
+            pnlForm.Controls.Add(chkHienMatKhau);
 
             AddLabel(pnlForm, "Vai trò:", 530, 125);
             cboChucVu = new ComboBox
@@ -388,6 +396,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             txtTaiKhoan.Text = row.Cells["TaiKhoan"].Value?.ToString();
             cboChucVu.SelectedItem = row.Cells["ChucVu"].Value?.ToString();
             txtMatKhau.Clear(); // Không hiển thị lại mật khẩu cũ vì lý do bảo mật
+            chkHienMatKhau.Checked = false;
         }
 
         private void FilterGrid()
@@ -407,6 +416,7 @@ namespace QuanLyThuVien.Desktop.UserControls
 
         private void ClearForm()
         {
+            chkHienMatKhau.Checked = false;
             UI.GridSelection.Clear(dgvNhanVien);
             txtMaNhanVien.Clear(); txtHoTen.Clear(); txtSoDienThoai.Clear(); txtEmail.Clear();
             txtTaiKhoan.Clear(); txtMatKhau.Clear(); cboChucVu.SelectedIndex = 1; txtHoTen.Focus();
