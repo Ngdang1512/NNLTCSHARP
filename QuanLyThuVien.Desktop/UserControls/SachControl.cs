@@ -250,6 +250,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             }
             var btnSave = CreateActionButton("Lưu thay đổi", UI.AppTheme.Primary);
             var btnCancel = CreateActionButton("Hủy", Color.White);
+            btnCancel.Name = "CancelBookEdit";
             UI.AppTheme.StyleButton(btnSave, true);
             UI.AppTheme.StyleButton(btnCancel);
             btnSave.Click += (s, e) =>
@@ -435,6 +436,16 @@ namespace QuanLyThuVien.Desktop.UserControls
         // ==========================================
         // CÁC HÀM HỖ TRỢ TẠO UI & VALIDATION NGHIỆP VỤ
         // ==========================================
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Escape && Controls.Find("CancelBookEdit", true).FirstOrDefault() is Button cancel && cancel.Visible)
+            {
+                cancel.PerformClick();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void AddLabel(Control parent, string text, int x, int y)
         {
             Label lbl = new Label
