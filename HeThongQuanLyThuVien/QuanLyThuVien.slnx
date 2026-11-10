@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/SourceCode/">
+    <Project Path="SourceCode/QuanLyThuVien.Api/QuanLyThuVien.Api.csproj" />
+    <Project Path="SourceCode/QuanLyThuVien.Application/QuanLyThuVien.Application.csproj" />
+    <Project Path="SourceCode/QuanLyThuVien.Desktop/QuanLyThuVien.Desktop.csproj" />
+    <Project Path="SourceCode/QuanLyThuVien.Domain/QuanLyThuVien.Domain.csproj" />
+    <Project Path="SourceCode/QuanLyThuVien.Infrastructure/QuanLyThuVien.Infrastructure.csproj" />
+    <Project Path="SourceCode/QuanLyThuVien.Web/QuanLyThuVien.Web.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/QuanLyThuVien.UnitTests/QuanLyThuVien.UnitTests.csproj" />
+    <Project Path="Tests/QuanLyThuVien.IntegrationTests/QuanLyThuVien.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

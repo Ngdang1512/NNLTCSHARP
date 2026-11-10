@@ -1,0 +1,108 @@
+# Môi trường đầy đủ cho cả nhóm: SQL Server + API + Web.
+# Desktop (WinForms) chạy trực tiếp trên Windows và gọi API ở http://localhost:5058.
+#
+#   cp .env.example .env      # điền MSSQL_SA_PASSWORD và BOOTSTRAP_ADMIN_PASSWORD
+#   docker compose up -d --build
+#
+# Lần chạy đầu: db-init tự tạo database QuanLyThuVienDB, schema và dữ liệu mẫu.
+# Các lần sau db-init thấy bảng đã có thì bỏ qua, dữ liệu trong volume được giữ nguyên.
+# KHÔNG chạy `docker compose down -v` nếu muốn giữ dữ liệu.
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: qltv-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copy .env.example to .env and set MSSQL_SA_PASSWORD}
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - qltv_sql_data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    restart: unless-stopped
+
+  # Chạy một lần: tạo database + schema + dữ liệu mẫu nếu database còn trống.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: qltv-db-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copy .env.example to .env and set MSSQL_SA_PASSWORD}
+    volumes:
+      - ./Database/AllTablesAndDemoData.sql:/scripts/AllTablesAndDemoData.sql:ro
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        SQLCMD=/opt/mssql-tools18/bin/sqlcmd
+        DB_EXISTS=$$($$SQLCMD -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -h -1 -W \
+          -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM sys.databases WHERE name = N'QuanLyThuVienDB';")
+        if [ "$$DB_EXISTS" -eq 0 ]; then
+          echo "Creating database QuanLyThuVienDB..."
+          $$SQLCMD -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -Q "CREATE DATABASE [QuanLyThuVienDB];"
+        else
+          TABLES=$$($$SQLCMD -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -h -1 -W \
+            -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM [QuanLyThuVienDB].sys.tables WHERE name = N'Sach';")
+          if [ "$$TABLES" -gt 0 ]; then
+            echo "Database already initialised - skipping schema and demo data."
+            exit 0
+          fi
+        fi
+        echo "Applying schema and demo data..."
+        $$SQLCMD -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -i /scripts/AllTablesAndDemoData.sql
+        echo "Database initialised."
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: SourceCode/QuanLyThuVien.Api/Dockerfile
+    image: qltv-api:local
+    container_name: qltv-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__LibraryDb: "Server=sqlserver,1433;Database=QuanLyThuVienDB;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      Authentication__BootstrapAdmin__UserName: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
+      Authentication__BootstrapAdmin__DisplayName: ${BOOTSTRAP_ADMIN_DISPLAYNAME:-Quan tri vien}
+      Authentication__BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5058:8080"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: SourceCode/QuanLyThuVien.Web/Dockerfile
+    image: qltv-web:local
+    container_name: qltv-web
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ApiBaseUrl: http://api:8080/
+    ports:
+      - "127.0.0.1:5109:8080"
+    restart: unless-stopped
+
+volumes:
+  qltv_sql_data:

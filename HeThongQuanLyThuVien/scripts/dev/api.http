@@ -1,0 +1,222 @@
+##############################################################################
+# api.http — bộ request mẫu cho API thư viện (Admin / Thủ thư).
+#
+# Cách dùng: cài extension "REST Client" (VS Code) rồi bấm "Send Request"
+# phía trên từng khối. Chạy khối "Đăng nhập" trước — token được lưu vào biến
+# {{adminToken}} / {{readerToken}} dùng cho các request sau.
+#
+# KHÔNG ghi mật khẩu vào file này. Thêm 4 biến sau vào HeThongQuanLyThuVien/.env
+# (file .env đã bị gitignore, dùng chung với docker compose):
+#   ADMIN_USER=admin.dev
+#   ADMIN_PASS=<mật khẩu admin>
+#   READER_USER=docgia.dev
+#   READER_PASS=<mật khẩu độc giả>
+#
+# Khối đăng ký độc giả (#25) dùng thêm 2 biến tùy chọn (không bắt buộc):
+#   NEW_READER_USER=docgia.api
+#   NEW_READER_PASS=<mật khẩu mạnh cho tài khoản đăng ký thử>
+##############################################################################
+
+@host = http://localhost:5058
+@adminUser = {{$dotenv ADMIN_USER}}
+@adminPass = {{$dotenv ADMIN_PASS}}
+
+@readerUser = {{$dotenv READER_USER}}
+@readerPass = {{$dotenv READER_PASS}}
+
+@newReaderUser = {{$dotenv NEW_READER_USER}}
+@newReaderPass = {{$dotenv NEW_READER_PASS}}
+
+### 0. Kiểm tra API còn sống
+GET {{host}}/api/dev/ping
+
+### 1. Đăng nhập Admin
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "tenDangNhap": "{{adminUser}}", "matKhau": "{{adminPass}}" }
+
+### 2. Đăng nhập Độc giả
+# @name loginReader
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "tenDangNhap": "{{readerUser}}", "matKhau": "{{readerPass}}" }
+
+###
+@adminToken = {{loginAdmin.response.body.$.accessToken}}
+@readerToken = {{loginReader.response.body.$.accessToken}}
+
+### 3. Tôi là ai (Admin)
+GET {{host}}/api/auth/me
+Authorization: Bearer {{adminToken}}
+
+### 4. Dashboard thủ thư
+GET {{host}}/api/dashboard/tong-quan
+Authorization: Bearer {{adminToken}}
+
+### 5. Sách còn hàng để lập phiếu
+GET {{host}}/api/muontra/sach-con-hang
+Authorization: Bearer {{adminToken}}
+
+### 6. Danh sách độc giả
+GET {{host}}/api/docgia
+Authorization: Bearer {{adminToken}}
+
+### 7. Danh sách phiếu mượn
+GET {{host}}/api/muontra
+Authorization: Bearer {{adminToken}}
+
+### 8. Phiếu quá hạn
+GET {{host}}/api/muontra/qua-han
+Authorization: Bearer {{adminToken}}
+
+### 9. Xem mức phạt mỗi ngày
+GET {{host}}/api/muontra/cau-hinh/tien-phat
+Authorization: Bearer {{adminToken}}
+
+### 10. Đổi mức phạt mỗi ngày (chỉ Admin)
+PUT {{host}}/api/muontra/cau-hinh/tien-phat
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "mucPhatMoiNgay": 5000 }
+
+### 11. Tạo độc giả
+POST {{host}}/api/docgia
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "hoTen": "Độc Giả HTTP",
+  "ngaySinh": "2001-05-20",
+  "gioiTinh": "Nữ",
+  "soDienThoai": "0987654321",
+  "trangThai": "Hoạt động"
+}
+
+### 12. Tạo tài khoản cho độc giả vừa tạo (đổi maDocGia theo kết quả #11)
+POST {{host}}/api/taikhoan
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "tenDangNhap": "docgia.http",
+  "tenHienThi": "Độc Giả HTTP",
+  "matKhau": "DocGia_Http_2026!A",
+  "vaiTro": "DOC_GIA",
+  "maDocGia": 3
+}
+
+### 13. Lập phiếu mượn (IdempotencyKey phải là GUID mới mỗi lần)
+POST {{host}}/api/muontra
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "maDocGia": 2,
+  "ngayMuon": "2026-10-10",
+  "hanTra": "2026-10-24",
+  "nguoiLap": "Quản trị demo",
+  "idempotencyKey": "11111111-2222-3333-4444-555555555555",
+  "chiTiet": [ { "maSach": 1, "soLuong": 1 } ]
+}
+
+### 14. Trả sách (đổi maPhieu / maChiTiet theo kết quả #13)
+PATCH {{host}}/api/muontra/3/chi-tiet/3/tra
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "soLuongXuLy": 1,
+  "ngayTra": "2026-10-29",
+  "tinhTrangSach": "Nguyên vẹn",
+  "soTienThu": 0,
+  "nguoiThu": "Quản trị demo",
+  "idempotencyKey": "66666666-7777-8888-9999-000000000000"
+}
+
+### 15. Tiền phạt của phiếu
+GET {{host}}/api/muontra/3/tien-phat
+Authorization: Bearer {{adminToken}}
+
+### 16. Thu tiền phạt
+POST {{host}}/api/muontra/3/tien-phat/thu
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "maLanTra": 2,
+  "soTien": 25000,
+  "nguoiThu": "Quản trị demo",
+  "idempotencyKey": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+}
+
+### 17. Độc giả xem phiếu của mình
+GET {{host}}/api/muontra/me
+Authorization: Bearer {{readerToken}}
+
+### 18. Kiểm tra chặn quyền: độc giả gọi API quản trị (phải 403)
+GET {{host}}/api/nhanvien
+Authorization: Bearer {{readerToken}}
+
+### 19. Độc giả gửi yêu cầu mượn sách
+POST {{host}}/api/yeucau
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{
+  "maSach": 1,
+  "soLuong": 1,
+  "ghiChu": "Cần cho buổi học tối thứ Ba"
+}
+
+### 20. Độc giả xem yêu cầu của mình (lọc: Chờ duyệt / Đã duyệt / Từ chối / Đã hủy)
+GET {{host}}/api/yeucau/me
+Authorization: Bearer {{readerToken}}
+
+### 21. Thủ thư xem yêu cầu đang chờ duyệt
+GET {{host}}/api/yeucau?trangThai=Ch%E1%BB%9D%20duy%E1%BB%87t
+Authorization: Bearer {{adminToken}}
+
+### 22. Thủ thư duyệt yêu cầu (đổi id theo kết quả #19 hoặc #21)
+POST {{host}}/api/yeucau/1/duyet
+Authorization: Bearer {{adminToken}}
+
+### 23. Thủ thư từ chối yêu cầu
+POST {{host}}/api/yeucau/1/tu-choi
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "lyDo": "Sách đang được bảo trì, vui lòng chọn cuốn khác."
+}
+
+### 24. Độc giả hủy yêu cầu đang chờ
+POST {{host}}/api/yeucau/me/1/huy
+Authorization: Bearer {{readerToken}}
+
+### 25. Đăng ký độc giả mới (public, tự kích hoạt ngay)
+# Trả về cùng cấu trúc với đăng nhập: accessToken + user (vaiTro = DOC_GIA).
+# Rate limit: 5 lần/phút/IP. Đổi username/email nếu đã chạy khối này trước đó.
+# @name registerReader
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "tenDangNhap": "{{newReaderUser}}",
+  "matKhau": "{{newReaderPass}}",
+  "hoTen": "Độc Giả Đăng Ký API",
+  "ngaySinh": "2001-05-12",
+  "gioiTinh": "Nam",
+  "soDienThoai": "0912345678",
+  "email": "docgia.api@example.invalid",
+  "diaChi": "Hà Nội"
+}
+
+@newReaderToken = {{registerReader.response.body.$.accessToken}}
+
+### 26. Dùng ngay token vừa đăng ký để xem hồ sơ
+GET {{host}}/api/docgia/me
+Authorization: Bearer {{newReaderToken}}

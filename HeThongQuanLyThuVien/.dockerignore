@@ -1,0 +1,22 @@
+# Build context của API/Web (docker-compose.yml đặt context tại HeThongQuanLyThuVien).
+# Không ảnh hưởng tới bind mount ./Database của service db-init.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.suo
+.git/
+.gitignore
+.dockerignore
+.env
+*.local.md
+*.pdf
+_archive/
+Database/
+docs/
+Tests/
+scripts/
+*.sln
+*.slnx
