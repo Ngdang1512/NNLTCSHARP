@@ -70,16 +70,24 @@ namespace QuanLyThuVien.Desktop.Forms
                 UseSystemPasswordChar = true, PlaceholderText = "Nhập mật khẩu", AccessibleName = "Mật khẩu"
             };
             Controls.Add(txtMatKhau);
+            var chkHienMatKhau = new CheckBox
+            {
+                Name = "chkHienMatKhau", Text = "Hiện mật khẩu", Location = new Point(40, 354),
+                AutoSize = true, Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Muted,
+                TabIndex = 2
+            };
+            chkHienMatKhau.CheckedChanged += (s, e) => txtMatKhau.UseSystemPasswordChar = !chkHienMatKhau.Checked;
+            Controls.Add(chkHienMatKhau);
             btnLogin = new Button
             {
-                Text = "Đăng nhập", Location = new Point(40, 376), Size = new Size(400, 44), TabIndex = 2
+                Text = "Đăng nhập", Location = new Point(40, 392), Size = new Size(400, 44), TabIndex = 3
             };
             UI.AppTheme.StyleButton(btnLogin, true);
             btnLogin.Click += BtnLogin_Click;
             Controls.Add(btnLogin);
             Controls.Add(new Label
             {
-                Text = "Quản lý sách · Độc giả · Mượn trả", Location = new Point(40, 446), Size = new Size(400, 24),
+                Text = "Quản lý sách · Độc giả · Mượn trả", Location = new Point(40, 460), Size = new Size(400, 24),
                 TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 9), ForeColor = UI.AppTheme.Muted
             });
             AcceptButton = btnLogin;
