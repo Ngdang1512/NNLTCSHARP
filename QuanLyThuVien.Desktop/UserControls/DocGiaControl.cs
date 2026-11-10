@@ -28,6 +28,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private TextBox txtTimKiem;
         private ComboBox cboLocTrangThai;
         private DataGridView dgvDocGia;
+        private Label lblKetQuaDocGia = null!;
 
         private UI.DraftGuard? _draftGuard;
 
@@ -283,6 +284,15 @@ namespace QuanLyThuVien.Desktop.UserControls
                 dgvDocGia.Columns[column].Visible = false;
             UI.GridSelection.Bind(dgvDocGia, LoadSelectedDocGia, () => txtMaDocGia.Clear(), btnSua, btnKhoaMo);
             pnlGrid.Controls.Add(dgvDocGia);
+            lblKetQuaDocGia = new Label
+            {
+                Name = "lblKetQuaDocGia", Dock = DockStyle.Bottom, Height = 32,
+                Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Muted,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            dgvDocGia.RowsAdded += (s, e) => UpdateReaderCount();
+            dgvDocGia.RowsRemoved += (s, e) => UpdateReaderCount();
+            pnlGrid.Controls.Add(lblKetQuaDocGia);
 
             this.Controls.Add(pnlGrid);
             this.Controls.Add(pnlFilter);
@@ -492,6 +502,13 @@ namespace QuanLyThuVien.Desktop.UserControls
 
                 row.Visible = matchKw && matchSt;
             }
+            UpdateReaderCount();
+        }
+
+        private void UpdateReaderCount()
+        {
+            int visible = dgvDocGia.Rows.Cast<DataGridViewRow>().Count(row => row.Visible);
+            lblKetQuaDocGia.Text = $"Hiển thị {visible} / {dgvDocGia.Rows.Count} độc giả";
         }
 
         private void ClearForm()
