@@ -62,6 +62,27 @@ nhiều tác giả và sách đã ẩn.
 
 Yêu cầu: .NET 10 SDK, Docker Desktop (hoặc Docker Engine + compose). Nếu chỉ cần **chạy lại** hệ thống đã cài, xem [`docs/RUN_SERVERS.md`](docs/RUN_SERVERS.md) — có lệnh riêng cho macOS và Windows, kèm cách xử lý cổng bị chiếm.
 
+### Cách 1 — Chạy cả hệ thống bằng Docker (khuyến nghị cho thành viên mới)
+
+```bash
+cd HeThongQuanLyThuVien
+cp .env.example .env          # điền MSSQL_SA_PASSWORD và BOOTSTRAP_ADMIN_PASSWORD
+docker compose up -d --build
+docker compose ps
+```
+
+Compose dựng đủ **SQL Server** (`127.0.0.1,14333`), **API** (`http://localhost:5058`) và
+**Web** (`http://localhost:5109`). Service `db-init` chạy một lần để tạo database
+`QuanLyThuVienDB` + schema + dữ liệu mẫu; các lần sau thấy bảng đã có thì bỏ qua.
+Lần build đầu phải tải image .NET/SQL Server nên sẽ lâu, các lần sau nhanh hơn.
+
+- Xem log: `docker compose logs -f api web db-init`
+- Dừng: `docker compose down` (giữ nguyên dữ liệu). **Không** dùng `docker compose down -v` nếu muốn giữ database.
+- Sau khi sửa code: `docker compose up -d --build api web`
+- Đăng nhập Desktop bằng `BOOTSTRAP_ADMIN_USERNAME` / `BOOTSTRAP_ADMIN_PASSWORD` trong `.env`. Desktop vẫn chạy trực tiếp trên Windows và gọi API ở `http://localhost:5058`.
+
+### Cách 2 — Chạy API/Web bằng dotnet (khi cần debug)
+
 ```bash
 cd HeThongQuanLyThuVien
 cp .env.example .env          # đặt MSSQL_SA_PASSWORD mạnh

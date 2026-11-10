@@ -4,6 +4,32 @@
 
 > Lệnh schema và seeder **thay đổi dữ liệu**. Chỉ chạy trên database demo đã được phép, và sao lưu trước nếu database đang có dữ liệu cần giữ.
 
+## 0. Chạy nhanh toàn bộ bằng Docker
+
+Dành cho thành viên mới hoặc khi chỉ cần môi trường chạy được ngay. Cần Docker Desktop.
+
+```bash
+cd HeThongQuanLyThuVien
+cp .env.example .env     # Windows PowerShell: Copy-Item .env.example .env
+# Sửa .env: đặt MSSQL_SA_PASSWORD và BOOTSTRAP_ADMIN_PASSWORD mạnh.
+docker compose up -d --build
+docker compose ps
+```
+
+Kết quả:
+
+| Thành phần | Địa chỉ | Ghi chú |
+|---|---|---|
+| SQL Server | `127.0.0.1,14333` | volume `qltv_sql_data` |
+| API | `http://localhost:5058` | tự đọc connection string từ compose |
+| Web | `http://localhost:5109` | gọi API qua mạng nội bộ Docker |
+| `db-init` | chạy một lần | tạo DB + schema + dữ liệu mẫu nếu DB trống |
+
+`db-init` tự bỏ qua khi bảng nghiệp vụ đã tồn tại, nên chạy lại `docker compose up` không ghi đè dữ liệu.
+Dừng hệ thống bằng `docker compose down` (giữ dữ liệu); **không** dùng `docker compose down -v` nếu muốn giữ database.
+
+Các mục dưới đây dành cho chạy API/Web bằng `dotnet` (debug, sửa code) hoặc khi cần thao tác database thủ công.
+
 ## 1. Chuẩn bị
 
 ```bash

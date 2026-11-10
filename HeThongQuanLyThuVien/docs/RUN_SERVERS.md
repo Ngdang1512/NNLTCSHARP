@@ -2,6 +2,8 @@
 
 Tài liệu này tập trung vào việc **chạy lại hệ thống hằng ngày**. Phần cài đặt database từ đầu, tạo tài khoản Admin và cấu hình chi tiết nằm trong [`SETUP_GUIDE.md`](SETUP_GUIDE.md).
 
+> **Chạy nhanh cả hệ thống:** tại thư mục `HeThongQuanLyThuVien`, sau khi điền `.env`, chạy `docker compose up -d --build`. Lệnh này dựng SQL Server, API (`5058`), Web (`5109`) và tự tạo database/schema/dữ liệu mẫu. Các mục dưới đây dành cho việc chạy API/Web trực tiếp bằng `dotnet`.
+
 ## 0. Kiến trúc và cổng
 
 ```text
