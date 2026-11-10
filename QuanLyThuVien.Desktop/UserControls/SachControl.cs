@@ -406,6 +406,17 @@ namespace QuanLyThuVien.Desktop.UserControls
             };
             dgvSach.RowsAdded += (s, e) => UpdateBookCount();
             dgvSach.RowsRemoved += (s, e) => UpdateBookCount();
+            dgvSach.Paint += (s, e) =>
+            {
+                if (dgvSach.Rows.Cast<DataGridViewRow>().Any(row => row.Visible)) return;
+                var bounds = new Rectangle(12, dgvSach.ColumnHeadersHeight + 12,
+                    Math.Max(1, dgvSach.ClientSize.Width - 24),
+                    Math.Max(1, dgvSach.ClientSize.Height - dgvSach.ColumnHeadersHeight - 24));
+                TextRenderer.DrawText(e.Graphics,
+                    "Không tìm thấy sách phù hợp.\nThử từ khóa khác hoặc bấm “Xóa bộ lọc”.",
+                    dgvSach.Font, bounds, UI.AppTheme.Muted,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+            };
             pnlGrid.Controls.Add(dgvSach);
             pnlGrid.Controls.Add(lblKetQuaSach);
 
@@ -689,6 +700,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         {
             int visible = dgvSach.Rows.Cast<DataGridViewRow>().Count(row => row.Visible);
             lblKetQuaSach.Text = $"Hiển thị {visible} / {dgvSach.Rows.Count} đầu sách";
+            dgvSach.Invalidate();
         }
 
         private void BtnChonAnh_Click(object sender, EventArgs e)
