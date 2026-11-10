@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -10,11 +10,11 @@ namespace QuanLyThuVien.Desktop.UserControls
     public partial class MuonTraControl : UserControl
     {
         // Bảng màu Thư viện cổ điển
-        private readonly Color PaperCream = Color.FromArgb(247, 243, 233);
-        private readonly Color CardBg = Color.FromArgb(255, 252, 245);
-        private readonly Color WoodDark = Color.FromArgb(44, 30, 22);
-        private readonly Color Burgundy = Color.FromArgb(122, 40, 34);
-        private readonly Color ForestGreen = Color.FromArgb(45, 106, 79);
+        private readonly Color PaperCream = UI.AppTheme.Background;
+        private readonly Color CardBg = UI.AppTheme.Surface;
+        private readonly Color WoodDark = UI.AppTheme.Text;
+        private readonly Color Burgundy = UI.AppTheme.Primary;
+        private readonly Color ForestGreen = UI.AppTheme.Primary;
 
         // Controls Lập Phiếu Mượn Mới (Bảng PhieuMuon)
         private ComboBox cboDocGia;
@@ -34,6 +34,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private NumericUpDown numTienPhat;
         private ComboBox cboTinhTrangTra;
         private Button btnXacNhanTra;
+        private Label lblFineBreakdown;
 
         // Lưu dữ liệu giả lập của Chi Tiết Phiếu Mượn theo Mã Phiếu
         private class ChiTietItem
@@ -72,286 +73,193 @@ namespace QuanLyThuVien.Desktop.UserControls
             InitializeComponent();
             SetupMuonTraUI();
             LoadMockData();
-            UI.ScrollableView.Configure(this, new Size(1040, 700));
+            UI.ScrollableView.Configure(this, new Size(1000, 620));
         }
 
         private void SetupMuonTraUI()
         {
-            this.Dock = DockStyle.Fill;
-            this.BackColor = PaperCream;
-            this.Padding = new Padding(18);
+            Dock = DockStyle.Fill;
+            BackColor = PaperCream;
+            Padding = new Padding(20);
 
-            // =========================================================
-            // 1. KHU VỰC LẬP PHIẾU MƯỢN MỚI (TOP PANEL)
-            // =========================================================
-            Panel pnlCreateLoan = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 185,
-                BackColor = CardBg,
-                BorderStyle = BorderStyle.FixedSingle
-            };
-
-            Label lblTitleCreate = new Label
-            {
-                Text = "✒️ Lập Phiếu Mượn Sách Mới (Ghi Sổ Mượn)",
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                ForeColor = Burgundy,
-                Location = new Point(15, 10),
-                AutoSize = true
-            };
-            pnlCreateLoan.Controls.Add(lblTitleCreate);
-
-            // Cột trái: Độc giả, Ngày mượn, Hạn trả
-            AddLabel(pnlCreateLoan, "Độc giả (*):", 15, 42);
+            var createLoan = new Panel { Dock = DockStyle.Top, Height = 212, BackColor = CardBg, Padding = new Padding(16) };
+            var steps = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1 };
+            steps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 29));
+            steps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 39));
+            steps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32));
+            var readerStep = new Panel { Dock = DockStyle.Fill };
+            var booksStep = new Panel { Dock = DockStyle.Fill };
+            var confirmStep = new Panel { Dock = DockStyle.Fill };
+            AddLabel(readerStep, "1. Chọn độc giả", 0, 0);
+            AddLabel(booksStep, "2. Chọn sách", 0, 0);
+            AddLabel(confirmStep, "3. Kiểm tra & lập phiếu", 0, 0);
             cboDocGia = new ComboBox
             {
-                Location = new Point(130, 39),
-                Width = 270,
-                Font = new Font("Segoe UI", 9.5f),
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Location = new Point(0, 40), Width = 245, DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 10), AccessibleName = "Độc giả mượn sách"
             };
-            pnlCreateLoan.Controls.Add(cboDocGia);
-
-            AddLabel(pnlCreateLoan, "Ngày mượn:", 15, 80);
-            dtpNgayMuon = new DateTimePicker
+            readerStep.Controls.Add(cboDocGia);
+            readerStep.Controls.Add(new Label
             {
-                Location = new Point(130, 77),
-                Width = 125,
-                Font = new Font("Segoe UI", 9.5f),
-                Format = DateTimePickerFormat.Short,
-                Value = DateTime.Today,
-                Enabled = false // Ngày mượn = ngày hiện tại (khi có API sẽ do server quyết định)
-            };
-            pnlCreateLoan.Controls.Add(dtpNgayMuon);
-
-            AddLabel(pnlCreateLoan, "Hạn trả (*):", 15, 118);
-            dtpHanTra = new DateTimePicker
-            {
-                Location = new Point(130, 115),
-                Width = 125,
-                Font = new Font("Segoe UI", 9.5f),
-                Format = DateTimePickerFormat.Short,
-                Value = DateTime.Today.AddDays(BusinessRules.SoNgayMuonMacDinh)
-            };
-            pnlCreateLoan.Controls.Add(dtpHanTra);
-
-            Button btnLapPhieu = new Button
-            {
-                Text = "📜 Lập Phiếu Mượn",
-                Location = new Point(265, 77),
-                Size = new Size(135, 65),
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                BackColor = ForestGreen,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
-            };
-            btnLapPhieu.FlatAppearance.BorderSize = 0;
-            btnLapPhieu.Click += BtnLapPhieu_Click;
-            pnlCreateLoan.Controls.Add(btnLapPhieu);
-
-            // Cột phải: Chọn danh sách sách muốn mượn
-            AddLabel(pnlCreateLoan, "Chọn ấn phẩm mượn (Chỉ hiển thị sách còn tồn kho > 0):", 425, 15);
+                Text = "Chọn độc giả có thẻ đang hoạt động.", Location = new Point(0, 80),
+                Size = new Size(245, 48), Font = new Font("Segoe UI", 9.5f), ForeColor = UI.AppTheme.Muted
+            });
             clbSachMuon = new CheckedListBox
             {
-                Location = new Point(425, 39),
-                Size = new Size(520, 130),
-                Font = new Font("Segoe UI", 9.5f),
-                BackColor = Color.FromArgb(255, 253, 248),
-                BorderStyle = BorderStyle.FixedSingle,
-                CheckOnClick = true
+                Location = new Point(0, 40), Size = new Size(345, 130), Font = new Font("Segoe UI", 10),
+                BackColor = CardBg, BorderStyle = BorderStyle.FixedSingle, CheckOnClick = true,
+                HorizontalScrollbar = true, AccessibleName = "Chọn sách cần mượn"
             };
-            pnlCreateLoan.Controls.Add(clbSachMuon);
-
-            // =========================================================
-            // 2. KHU VỰC DANH SÁCH PHIẾU MƯỢN - MASTER (MIDDLE PANEL)
-            // =========================================================
-            Panel pnlMaster = new Panel
+            booksStep.Controls.Add(clbSachMuon);
+            AddLabel(confirmStep, "Ngày mượn", 0, 34);
+            AddLabel(confirmStep, "Hạn trả", 136, 34);
+            dtpNgayMuon = new DateTimePicker
             {
-                Dock = DockStyle.Top,
-                Height = 220,
-                BackColor = PaperCream,
-                Padding = new Padding(0, 10, 0, 10)
+                Location = new Point(0, 58), Width = 125, Font = new Font("Segoe UI", 10),
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today, Enabled = false
             };
-
-            Panel pnlMasterBox = new Panel
+            dtpHanTra = new DateTimePicker
             {
-                Dock = DockStyle.Fill,
-                BackColor = CardBg,
-                BorderStyle = BorderStyle.FixedSingle,
-                Padding = new Padding(10)
+                Location = new Point(136, 58), Width = 125, Font = new Font("Segoe UI", 10),
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy",
+                Value = DateTime.Today.AddDays(BusinessRules.SoNgayMuonMacDinh)
             };
-
-            // Thanh tìm kiếm phiếu mượn
-            Panel pnlMasterTop = new Panel { Dock = DockStyle.Top, Height = 36 };
-            Label lblMasterTitle = new Label
+            var selectionSummary = new Label
             {
-                Text = "📚 Danh sách Sổ Phiếu Mượn",
-                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-                ForeColor = WoodDark,
-                Location = new Point(0, 6),
-                AutoSize = true
+                Location = new Point(0, 96), Size = new Size(265, 24), Font = new Font("Segoe UI", 9.5f),
+                ForeColor = UI.AppTheme.Muted, Text = $"Đã chọn 0 / {BusinessRules.SoSachToiDaMoiPhieu} sách"
             };
+            clbSachMuon.ItemCheck += (s, e) =>
+            {
+                int count = clbSachMuon.CheckedItems.Count
+                    + (e.NewValue == CheckState.Checked ? 1 : 0) - (e.CurrentValue == CheckState.Checked ? 1 : 0);
+                selectionSummary.Text = $"Đã chọn {count} / {BusinessRules.SoSachToiDaMoiPhieu} sách";
+                selectionSummary.ForeColor = count > BusinessRules.SoSachToiDaMoiPhieu ? UI.AppTheme.Danger : UI.AppTheme.Muted;
+            };
+            var btnLapPhieu = new Button { Text = "Lập phiếu mượn", Location = new Point(0, 130), Size = new Size(261, 38) };
+            UI.AppTheme.StyleButton(btnLapPhieu, true);
+            btnLapPhieu.Click += BtnLapPhieu_Click;
+            confirmStep.Controls.AddRange(new Control[] { dtpNgayMuon, dtpHanTra, selectionSummary, btnLapPhieu });
+            steps.Controls.Add(readerStep, 0, 0);
+            steps.Controls.Add(booksStep, 1, 0);
+            steps.Controls.Add(confirmStep, 2, 0);
+            createLoan.Controls.Add(steps);
 
-            Label lblTim = new Label { Text = "🔍 Tìm Mã phiếu / Độc giả:", Location = new Point(260, 8), AutoSize = true, Font = new Font("Segoe UI", 9, FontStyle.Bold) };
-            txtTimPhieu = new TextBox { Location = new Point(430, 5), Width = 170, Font = new Font("Segoe UI", 9) };
+            var master = new Panel { Dock = DockStyle.Top, Height = 214, Padding = new Padding(0, 12, 0, 12) };
+            var masterBox = new Panel { Dock = DockStyle.Fill, BackColor = CardBg, Padding = new Padding(12) };
+            var filters = new Panel { Dock = DockStyle.Top, Height = 44 };
+            AddLabel(filters, "Phiếu mượn", 0, 8);
+            txtTimPhieu = new TextBox
+            {
+                Location = new Point(190, 4), Width = 300, Font = new Font("Segoe UI", 10),
+                PlaceholderText = "Tìm mã phiếu hoặc tên độc giả..."
+            };
             txtTimPhieu.TextChanged += (s, e) => FilterMasterGrid();
-
-            Label lblLoc = new Label { Text = "Trạng thái:", Location = new Point(615, 8), AutoSize = true, Font = new Font("Segoe UI", 9, FontStyle.Bold) };
-            cboLocTrangThai = new ComboBox { Location = new Point(685, 5), Width = 140, DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 9) };
-            cboLocTrangThai.Items.AddRange(new object[] { "-- Tất cả --", "Đang mượn", "Quá hạn", "Đã hoàn tất" });
+            cboLocTrangThai = new ComboBox
+            {
+                Location = new Point(510, 4), Width = 180, Font = new Font("Segoe UI", 10),
+                DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Lọc trạng thái phiếu"
+            };
+            cboLocTrangThai.Items.AddRange(new object[] { "Tất cả trạng thái", "Đang mượn", "Quá hạn", "Đã hoàn tất" });
             cboLocTrangThai.SelectedIndex = 0;
             cboLocTrangThai.SelectedIndexChanged += (s, e) => FilterMasterGrid();
-
-            pnlMasterTop.Controls.AddRange(new Control[] { lblMasterTitle, lblTim, txtTimPhieu, lblLoc, cboLocTrangThai });
-
+            filters.Controls.AddRange(new Control[] { txtTimPhieu, cboLocTrangThai });
             dgvPhieuMuon = CreateStyledGrid();
-            dgvPhieuMuon.Columns.Add("MaPhieu", "Mã Phiếu");
-            dgvPhieuMuon.Columns["MaPhieu"].FillWeight = 55;
-            dgvPhieuMuon.Columns.Add("DocGia", "Họ Tên Độc Giả");
-            dgvPhieuMuon.Columns["DocGia"].FillWeight = 130;
-            dgvPhieuMuon.Columns.Add("NhanVien", "Thủ Thư Lập");
-            dgvPhieuMuon.Columns.Add("NgayMuon", "Ngày Mượn");
-            dgvPhieuMuon.Columns.Add("HanTra", "Hạn Trả");
-            dgvPhieuMuon.Columns.Add("TrangThai", "Trạng Thái Phiếu");
+            dgvPhieuMuon.Columns.Add("MaPhieu", "Mã phiếu");
+            dgvPhieuMuon.Columns.Add("DocGia", "Độc giả");
+            dgvPhieuMuon.Columns["DocGia"].FillWeight = 150;
+            dgvPhieuMuon.Columns.Add("NhanVien", "Người lập");
+            dgvPhieuMuon.Columns.Add("NgayMuon", "Ngày mượn");
+            dgvPhieuMuon.Columns.Add("HanTra", "Hạn trả");
+            dgvPhieuMuon.Columns.Add("TrangThai", "Trạng thái");
             dgvPhieuMuon.CurrentCellChanged += DgvPhieuMuon_CurrentCellChanged;
+            masterBox.Controls.Add(dgvPhieuMuon);
+            masterBox.Controls.Add(filters);
+            master.Controls.Add(masterBox);
 
-            pnlMasterBox.Controls.Add(dgvPhieuMuon);
-            pnlMasterBox.Controls.Add(pnlMasterTop);
-            pnlMaster.Controls.Add(pnlMasterBox);
-
-            // =========================================================
-            // 3. CHI TIẾT PHIẾU & XÁC NHẬN TRẢ SÁCH - DETAIL (BOTTOM FILL)
-            // =========================================================
-            Panel pnlDetail = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CardBg,
-                BorderStyle = BorderStyle.FixedSingle,
-                Padding = new Padding(10)
-            };
-
-            // Khu vực thao tác Trả sách bên phải
-            Panel pnlReturnAction = new Panel
-            {
-                Dock = DockStyle.Right,
-                Width = 310,
-                BackColor = Color.FromArgb(245, 238, 225),
-                Padding = new Padding(12),
-                BorderStyle = BorderStyle.FixedSingle
-            };
-
-            Label lblReturnTitle = new Label
-            {
-                Text = "⚖️ Nghiệp vụ Nhận Trả & Tính Phạt",
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
-                ForeColor = Burgundy,
-                Location = new Point(10, 8),
-                AutoSize = true
-            };
-
+            var detail = new Panel { Dock = DockStyle.Fill, BackColor = CardBg, Padding = new Padding(12) };
+            var returnAction = new Panel { Dock = DockStyle.Right, Width = 320, BackColor = UI.AppTheme.Background };
+            AddLabel(returnAction, "Xác nhận trả sách", 12, 10);
             lblSachDangChon = new Label
             {
-                Text = "Ấn phẩm: (Chọn sách bên trái)",
-                Font = new Font("Segoe UI", 9, FontStyle.Italic | FontStyle.Bold),
-                ForeColor = WoodDark,
-                Location = new Point(10, 32),
-                Size = new Size(285, 22),
-                AutoEllipsis = true
+                Text = "Chọn sách trong phiếu bên trái.", Location = new Point(12, 36), Size = new Size(296, 38),
+                Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = WoodDark, AutoEllipsis = true
             };
-
-            AddLabel(pnlReturnAction, "Ngày trả:", 10, 62);
+            AddLabel(returnAction, "Ngày trả", 12, 86);
             dtpNgayTra = new DateTimePicker
             {
-                Location = new Point(105, 59),
-                Width = 185,
-                Font = new Font("Segoe UI", 9),
-                Format = DateTimePickerFormat.Short,
-                Value = DateTime.Today,
-                Enabled = false // Ngày trả = hôm nay, không cho chỉnh tay để tránh lùi ngày né phạt
+                Location = new Point(114, 82), Width = 190, Font = new Font("Segoe UI", 10),
+                Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today, Enabled = false
             };
-
-            AddLabel(pnlReturnAction, "Tình trạng:", 10, 95);
+            AddLabel(returnAction, "Tình trạng", 12, 120);
             cboTinhTrangTra = new ComboBox
             {
-                Location = new Point(105, 92),
-                Width = 185,
-                Font = new Font("Segoe UI", 9),
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Location = new Point(114, 116), Width = 190, Font = new Font("Segoe UI", 9.5f), DropDownStyle = ComboBoxStyle.DropDownList
             };
-            cboTinhTrangTra.Items.AddRange(new object[] {
-                "Nguyên vẹn (Tốt)",
-                $"Rách / Bẩn nhẹ (+{BusinessRules.PhiSachRach:N0}đ)",
+            cboTinhTrangTra.Items.AddRange(new object[]
+            {
+                "Nguyên vẹn (Tốt)", $"Rách / Bẩn nhẹ (+{BusinessRules.PhiSachRach:N0}đ)",
                 $"Hư hỏng nặng / Mất (+{BusinessRules.PhiSachHuHong:N0}đ)"
             });
             cboTinhTrangTra.SelectedIndex = 0;
+            cboTinhTrangTra.DropDownWidth = 340;
             cboTinhTrangTra.SelectedIndexChanged += (s, e) => TinhTienPhatTuDong();
-
-            AddLabel(pnlReturnAction, "Tiền phạt (đ):", 10, 128);
+            AddLabel(returnAction, "Tiền phạt (đ)", 12, 154);
             numTienPhat = new NumericUpDown
             {
-                Location = new Point(105, 125),
-                Width = 185,
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                ForeColor = Burgundy,
-                Maximum = BusinessRules.TienPhatToiDa,
-                ThousandsSeparator = true,
-                Enabled = false // Tiền phạt do hệ thống tính; không cho sửa tay
+                Location = new Point(114, 150), Width = 190, Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Maximum = BusinessRules.TienPhatToiDa, ThousandsSeparator = true, Enabled = false
             };
-
+            lblFineBreakdown = new Label
+            {
+                Text = "Chọn sách để xem tiền phạt.", Location = new Point(12, 187), Size = new Size(296, 36),
+                Font = new Font("Segoe UI", 9), ForeColor = UI.AppTheme.Muted
+            };
             btnXacNhanTra = new Button
             {
-                Text = "✔️ Xác Nhận Trả Sách & Cộng Kho",
-                Location = new Point(10, 158),
-                Size = new Size(280, 36),
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-                BackColor = Burgundy,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand,
-                Enabled = false // chỉ bật sau khi chọn một ấn phẩm chưa trả
+                Text = "Xác nhận trả sách", Location = new Point(12, 230), Size = new Size(292, 38), Enabled = false
             };
-            btnXacNhanTra.FlatAppearance.BorderSize = 0;
+            UI.AppTheme.StyleButton(btnXacNhanTra, true);
             btnXacNhanTra.Click += BtnXacNhanTra_Click;
-
-            pnlReturnAction.Controls.AddRange(new Control[] {
-                lblReturnTitle, lblSachDangChon, dtpNgayTra, cboTinhTrangTra, numTienPhat, btnXacNhanTra
-            });
-
-            // Bảng Chi tiết sách mượn bên trái
-            Panel pnlDetailLeft = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 10, 0) };
-            Label lblDetailTitle = new Label
+            returnAction.Controls.AddRange(new Control[] { lblSachDangChon, dtpNgayTra, cboTinhTrangTra, numTienPhat, lblFineBreakdown, btnXacNhanTra });
+            var detailLeft = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 12, 0) };
+            detailLeft.Controls.Add(new Label
             {
-                Text = "📖 Chi tiết các ấn phẩm trong phiếu đang chọn (Bảng ChiTiet_PhieuMuon)",
-                Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-                ForeColor = WoodDark,
-                Dock = DockStyle.Top,
-                Height = 28
-            };
-
+                Text = "Sách trong phiếu đang chọn", Dock = DockStyle.Top, Height = 36,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = WoodDark
+            });
             dgvChiTiet = CreateStyledGrid();
-            dgvChiTiet.Columns.Add("MaSach", "Mã Sách");
-            dgvChiTiet.Columns["MaSach"].FillWeight = 50;
-            dgvChiTiet.Columns.Add("TenSach", "Tên Ấn Phẩm");
-            dgvChiTiet.Columns["TenSach"].FillWeight = 150;
-            dgvChiTiet.Columns.Add("SoLuong", "SL");
-            dgvChiTiet.Columns["SoLuong"].FillWeight = 35;
-            dgvChiTiet.Columns.Add("NgayTra", "Ngày Trả Thực Tế");
-            dgvChiTiet.Columns.Add("TienPhat", "Tiền Phạt (VNĐ)");
-            dgvChiTiet.Columns.Add("TinhTrang", "Tình Trạng Sách");
+            dgvChiTiet.Columns.Add("MaSach", "Mã sách");
+            dgvChiTiet.Columns.Add("TenSach", "Tên sách");
+            dgvChiTiet.Columns["TenSach"].FillWeight = 200;
+            dgvChiTiet.Columns.Add("SoLuong", "Số lượng");
+            dgvChiTiet.Columns.Add("NgayTra", "Ngày trả");
+            dgvChiTiet.Columns.Add("TienPhat", "Tiền phạt");
+            dgvChiTiet.Columns.Add("TinhTrang", "Tình trạng");
             dgvChiTiet.CurrentCellChanged += DgvChiTiet_CurrentCellChanged;
-
-            pnlDetailLeft.Controls.Add(dgvChiTiet);
-            pnlDetailLeft.Controls.Add(lblDetailTitle);
-
-            pnlDetail.Controls.Add(pnlDetailLeft);
-            pnlDetail.Controls.Add(pnlReturnAction);
-
-            // Add theo thứ tự ngược cho Dock
-            this.Controls.Add(pnlDetail);
-            this.Controls.Add(pnlMaster);
-            this.Controls.Add(pnlCreateLoan);
+            detailLeft.Controls.Add(dgvChiTiet);
+            dgvChiTiet.BringToFront();
+            detail.Controls.Add(detailLeft);
+            detail.Controls.Add(returnAction);
+            var loanTabs = new TabControl
+            {
+                Name = "LoanTabs", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 10),
+                Padding = new Point(18, 10)
+            };
+            var trackingPage = new TabPage("Theo dõi & trả sách") { BackColor = PaperCream };
+            trackingPage.Controls.Add(detail);
+            trackingPage.Controls.Add(master);
+            var createPage = new TabPage("Lập phiếu mượn") { BackColor = PaperCream };
+            createPage.Controls.Add(new Label
+            {
+                Text = $"Mỗi phiếu tối đa {BusinessRules.SoSachToiDaMoiPhieu} sách. Thời hạn mượn tối đa {BusinessRules.SoNgayMuonToiDa} ngày.\nChỉ sách còn trong kho mới xuất hiện trong danh sách chọn.",
+                Dock = DockStyle.Fill, Padding = new Padding(16, 20, 16, 0),
+                Font = new Font("Segoe UI", 10), ForeColor = UI.AppTheme.Muted
+            });
+            createPage.Controls.Add(createLoan);
+            loanTabs.TabPages.Add(trackingPage);
+            loanTabs.TabPages.Add(createPage);
+            Controls.Add(loanTabs);
         }
 
         // =========================================================
@@ -519,7 +427,8 @@ namespace QuanLyThuVien.Desktop.UserControls
             btnXacNhanTra.Enabled = false;
             cboTinhTrangTra.Enabled = false;
             cboTinhTrangTra.SelectedIndex = 0;
-            lblSachDangChon.Text = "Ấn phẩm: (Chọn 1 dòng bên trái)";
+            lblSachDangChon.Text = "Chọn sách trong phiếu bên trái.";
+            lblFineBreakdown.Text = "Chọn sách để xem tiền phạt.";
             dtpNgayTra.Value = DateTime.Today;
             numTienPhat.Value = 0;
         }
@@ -546,7 +455,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             if (ReferenceEquals(item, _selectedChiTiet)) return;
 
             _selectedChiTiet = item;
-            lblSachDangChon.Text = $"Ấn phẩm: {item.TenSach}";
+            lblSachDangChon.Text = item.TenSach;
 
             bool chuaTra = item.NgayTra == ChuaTra;
             btnXacNhanTra.Enabled = chuaTra;
@@ -561,6 +470,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             {
                 cboTinhTrangTra.SelectedItem = item.TinhTrang;
                 numTienPhat.Value = Math.Min(BusinessRules.TienPhatToiDa, item.TienPhat);
+                lblFineBreakdown.Text = "Sách đã trả. Tiền phạt đã được ghi nhận.";
             }
         }
 
@@ -582,6 +492,7 @@ namespace QuanLyThuVien.Desktop.UserControls
 
             // Chặn trần để không bao giờ vượt Maximum của NumericUpDown (tránh ArgumentOutOfRangeException)
             numTienPhat.Value = Math.Min(BusinessRules.TienPhatToiDa, phatQuaHan + phatHuHong);
+            lblFineBreakdown.Text = $"Trễ {Math.Max(0, soNgayTre)} ngày: {phatQuaHan:N0}đ · Hư hỏng: {phatHuHong:N0}đ";
         }
 
         private void BtnLapPhieu_Click(object? sender, EventArgs e)
