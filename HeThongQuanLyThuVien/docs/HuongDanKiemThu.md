@@ -47,7 +47,7 @@ dotnet run --project SourceCode/QuanLyThuVien.Desktop/QuanLyThuVien.Desktop.cspr
 ### Giao diện đăng nhập
 
 1. Mở màn hình đăng nhập Admin và Thủ thư.
-2. Kiểm tra hai ô nhập cao khoảng 36–40 px, chữ không sát viền.
+2. Kiểm tra hai ô nhập cao khoảng 44–48 px, chữ không sát viền, có chữ gợi ý mờ khi ô còn trống.
 3. Kiểm tra hai ô nhập và nút đăng nhập có cùng chiều rộng, thẳng mép trái/phải.
 4. Thu nhỏ/phóng to cửa sổ và kiểm tra các điều khiển không chồng lên nhau.
 

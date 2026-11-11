@@ -64,18 +64,16 @@ namespace QuanLyThuVien.Desktop.Forms
             }, 0, 4);
 
             // ----- Cột phải: biểu mẫu đăng nhập -----
-            txtTaiKhoan = Ui.TextBox();
-            ConfigureLoginInput(txtTaiKhoan);
+            txtTaiKhoan = LoginInput("ten_dang_nhap");
             txtTaiKhoan.MaxLength = 64;
             txtTaiKhoan.TextChanged += (_, _) => HideError();
-            txtMatKhau = Ui.TextBox();
-            ConfigureLoginInput(txtMatKhau);
+            txtMatKhau = LoginInput("mat_khau");
             txtMatKhau.MaxLength = 128;
             txtMatKhau.UseSystemPasswordChar = true;
             txtMatKhau.TextChanged += (_, _) => HideError();
             chkShowPassword = new CheckBox
             {
-                Text = "Hiện mật khẩu", AutoSize = true, Font = UiTheme.Font(9.5f), ForeColor = UiTheme.TextSecondary,
+                Text = "Hiện mật khẩu", AutoSize = true, Font = UiTheme.Font(10), ForeColor = UiTheme.TextSecondary,
                 Margin = new Padding(0, 0, 0, 10), Cursor = Cursors.Hand
             };
             chkShowPassword.CheckedChanged += (_, _) => txtMatKhau.UseSystemPasswordChar = !chkShowPassword.Checked;
@@ -86,7 +84,8 @@ namespace QuanLyThuVien.Desktop.Forms
             };
             btnLogin = Ui.Button("Đăng nhập", ButtonKind.Primary);
             btnLogin.AutoSize = false;
-            btnLogin.Height = 42;
+            btnLogin.Height = 48;
+            btnLogin.Font = UiTheme.Font(11.5f);
             btnLogin.Margin = new Padding(0, 4, 0, 0);
             btnLogin.Click += async (_, _) => await LoginAsync();
             AcceptButton = btnLogin;
@@ -117,11 +116,24 @@ namespace QuanLyThuVien.Desktop.Forms
             Shown += (_, _) => txtTaiKhoan.Focus();
         }
 
-        private static void ConfigureLoginInput(TextBox input)
+        /// <summary>
+        /// Ô nhập dùng riêng cho màn đăng nhập: cao 44px, chữ 12pt, có thể có chữ gợi ý mờ.
+        /// </summary>
+        /// <remarks>
+        /// TextBox một dòng phải đặt <c>AutoSize = false</c> mới cao được 44px (mặc định nó
+        /// tự khoá chiều cao theo font). FormGrid sẽ khoá chiều cao dòng chứa ô nhập theo
+        /// Height + lề dọc, vì TableLayoutPanel không tự giãn dòng AutoSize theo Height
+        /// đã ép của TextBox một dòng.
+        /// </remarks>
+        private static TextBox LoginInput(string? placeholder = null)
         {
-            input.AutoSize = false;
-            input.Height = 38;
-            input.MinimumSize = new Size(0, 38);
+            var box = new TextBox
+            {
+                Font = UiTheme.Font(11.5f), ForeColor = UiTheme.Text, BackColor = UiTheme.Surface,
+                BorderStyle = BorderStyle.FixedSingle, PlaceholderText = placeholder ?? string.Empty,
+                AutoSize = false, Height = 44, MinimumSize = new Size(0, 44)
+            };
+            return box;
         }
 
         private void ShowError(string message)
@@ -200,14 +212,12 @@ namespace QuanLyThuVien.Desktop.Forms
                     BackColor = UiTheme.Surface,
                     Font = UiTheme.Body
                 };
-                var newPassword = Ui.TextBox();
+                var newPassword = LoginInput();
                 newPassword.UseSystemPasswordChar = true;
                 newPassword.MaxLength = 128;
-                ConfigureLoginInput(newPassword);
-                var confirmation = Ui.TextBox();
+                var confirmation = LoginInput();
                 confirmation.UseSystemPasswordChar = true;
                 confirmation.MaxLength = 128;
-                ConfigureLoginInput(confirmation);
 
                 var accept = Ui.Button("Đổi mật khẩu", ButtonKind.Primary);
                 accept.DialogResult = DialogResult.OK;
