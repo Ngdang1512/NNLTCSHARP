@@ -18,6 +18,7 @@ BEGIN
         TrangThai nvarchar(20) NOT NULL CONSTRAINT DF_TaiKhoan_TrangThai DEFAULT N'Hoạt động',
         MaNhanVien int NULL,
         MaDocGia int NULL,
+        QuyenDuLieu int NOT NULL CONSTRAINT DF_TaiKhoan_QuyenDuLieu DEFAULT (31),
         BatBuocDoiMatKhau bit NOT NULL CONSTRAINT DF_TaiKhoan_BatBuocDoiMatKhau DEFAULT (0),
         SoLanDangNhapThatBai int NOT NULL CONSTRAINT DF_TaiKhoan_SoLanDangNhapThatBai DEFAULT 0,
         KhoaDenUtc datetime2 NULL,
@@ -32,12 +33,23 @@ BEGIN
             OR (VaiTro = N'THU_THU' AND MaNhanVien IS NOT NULL AND MaDocGia IS NULL)
             OR (VaiTro = N'DOC_GIA' AND MaDocGia IS NOT NULL AND MaNhanVien IS NULL)
         ),
+        CONSTRAINT CK_TaiKhoan_QuyenDuLieu CHECK (QuyenDuLieu BETWEEN 0 AND 31),
         CONSTRAINT CK_TaiKhoan_SoLanDangNhapThatBai CHECK (SoLanDangNhapThatBai >= 0)
     );
     CREATE UNIQUE INDEX UX_TaiKhoan_TenDangNhapChuanHoa ON dbo.TaiKhoan(TenDangNhapChuanHoa);
     CREATE UNIQUE INDEX UX_TaiKhoan_MaNhanVien ON dbo.TaiKhoan(MaNhanVien) WHERE MaNhanVien IS NOT NULL;
     CREATE UNIQUE INDEX UX_TaiKhoan_MaDocGia ON dbo.TaiKhoan(MaDocGia) WHERE MaDocGia IS NOT NULL;
     CREATE INDEX IX_TaiKhoan_VaiTro_TrangThai ON dbo.TaiKhoan(VaiTro, TrangThai);
+END;
+
+IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NOT NULL
+   AND COL_LENGTH(N'dbo.TaiKhoan', N'QuyenDuLieu') IS NULL
+BEGIN
+    ALTER TABLE dbo.TaiKhoan ADD QuyenDuLieu int NOT NULL
+        CONSTRAINT DF_TaiKhoan_QuyenDuLieu DEFAULT (31);
+    UPDATE dbo.TaiKhoan SET QuyenDuLieu = CASE WHEN VaiTro = N'DOC_GIA' THEN 1 ELSE 31 END;
+    ALTER TABLE dbo.TaiKhoan ADD CONSTRAINT CK_TaiKhoan_QuyenDuLieu
+        CHECK (QuyenDuLieu BETWEEN 0 AND 31);
 END;
 
 IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NOT NULL

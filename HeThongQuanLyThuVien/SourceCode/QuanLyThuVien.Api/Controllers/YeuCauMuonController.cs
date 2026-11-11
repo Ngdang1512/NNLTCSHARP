@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using QuanLyThuVien.Api.Authorization;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
 using QuanLyThuVien.Application.Services;
@@ -10,6 +11,7 @@ namespace QuanLyThuVien.Api.Controllers;
 
 [ApiController]
 [Route("api/yeucau")]
+[EnforceDataPermissions]
 public sealed class YeuCauMuonController(IYeuCauMuonService service) : ControllerBase
 {
     private bool TryGetReaderId(out int readerId) =>
@@ -89,6 +91,7 @@ public sealed class YeuCauMuonController(IYeuCauMuonService service) : Controlle
 
     [HttpPost("{id:int}/duyet")]
     [Authorize(Roles = AccountRoles.Librarian)]
+    [RequireDataPermission(DataPermissions.Update)]
     public async Task<IActionResult> Approve(int id, CancellationToken ct)
     {
         try
@@ -106,6 +109,7 @@ public sealed class YeuCauMuonController(IYeuCauMuonService service) : Controlle
 
     [HttpPost("{id:int}/tu-choi")]
     [Authorize(Roles = AccountRoles.Librarian)]
+    [RequireDataPermission(DataPermissions.Update)]
     public async Task<IActionResult> Reject(
         int id, [FromBody] TuChoiYeuCauMuonDto request, CancellationToken ct)
     {

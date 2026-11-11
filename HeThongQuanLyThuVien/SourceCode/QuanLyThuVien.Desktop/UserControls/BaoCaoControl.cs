@@ -7,12 +7,14 @@ using System.Windows.Forms;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Desktop.Services;
 using QuanLyThuVien.Desktop.Theme;
+using QuanLyThuVien.Domain.Enums;
 
 namespace QuanLyThuVien.Desktop.UserControls;
 
 public partial class BaoCaoControl : UserControl
 {
     private readonly ThongKeApiClient _api = new();
+    private readonly bool _canExport;
     private ComboBox _reportType = null!;
     private DateTimePicker _from = null!;
     private DateTimePicker _to = null!;
@@ -22,8 +24,9 @@ public partial class BaoCaoControl : UserControl
     private Button _load = null!;
     private Button _export = null!;
 
-    public BaoCaoControl()
+    public BaoCaoControl(int dataPermissions)
     {
+        _canExport = DataPermissions.Includes(dataPermissions, DataPermissions.Export);
         InitializeComponent();
         SetupBaoCaoUI();
         Load += async (_, _) => await LoadReportDataAsync();
@@ -46,6 +49,8 @@ public partial class BaoCaoControl : UserControl
         _to.MaxDate = DateTime.Today.AddYears(10);
         _load = Ui.Button("Xem báo cáo", ButtonKind.Primary);
         _export = Ui.Button("Xuất CSV");
+        _export.Enabled = _canExport;
+        if (!_canExport) _export.Text = "Xuất CSV (chưa cấp quyền)";
         _load.Click += async (_, _) => await LoadReportDataAsync();
         _export.Click += ExportReport_Click;
         _reportType.SelectedIndexChanged += async (_, _) => await LoadReportDataAsync();
@@ -190,7 +195,7 @@ public partial class BaoCaoControl : UserControl
     private void SetLoading(bool loading)
     {
         _load.Enabled = !loading;
-        _export.Enabled = !loading;
+        _export.Enabled = !loading && _canExport;
         _reportType.Enabled = !loading;
         _from.Enabled = !loading;
         _to.Enabled = !loading;
@@ -198,6 +203,11 @@ public partial class BaoCaoControl : UserControl
 
     private void ExportReport_Click(object? sender, EventArgs e)
     {
+        if (!_canExport)
+        {
+            MessageBox.Show("Tài khoản chưa được cấp quyền xuất dữ liệu.", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         if (_grid.Rows.Count == 0)
         {
             MessageBox.Show("Không có dữ liệu để xuất báo cáo.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);

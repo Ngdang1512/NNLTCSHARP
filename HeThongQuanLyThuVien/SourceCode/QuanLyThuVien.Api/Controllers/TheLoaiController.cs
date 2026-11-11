@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuanLyThuVien.Api.Authorization;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
 using QuanLyThuVien.Application.Services;
@@ -10,6 +11,7 @@ namespace QuanLyThuVien.Api.Controllers;
 [ApiController]
 [Route("api/theloai")]
 [Authorize(Roles = AccountRoles.Staff)]
+[EnforceDataPermissions]
 public sealed class TheLoaiController(ITheLoaiService service) : ControllerBase
 {
     [AllowAnonymous]
@@ -84,6 +86,7 @@ public sealed class TheLoaiController(ITheLoaiService service) : ControllerBase
 
     [HttpPost("{id:int}/restore")]
     [Authorize(Roles = AccountRoles.Librarian)]
+    [RequireDataPermission(DataPermissions.Update)]
     public async Task<IActionResult> Restore(int id, CancellationToken cancellationToken) =>
         await service.RestoreAsync(id, cancellationToken) ? NoContent() : NotFound();
 }

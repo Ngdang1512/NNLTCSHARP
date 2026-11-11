@@ -87,6 +87,7 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseMiddleware<MustChangePasswordMiddleware>();
+app.UseMiddleware<DataPermissionMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<AuditTrailMiddleware>();
 

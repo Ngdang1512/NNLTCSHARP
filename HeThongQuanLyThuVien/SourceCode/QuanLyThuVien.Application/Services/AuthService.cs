@@ -87,6 +87,7 @@ public sealed class AuthService(ITaiKhoanRepository repository, IPasswordHashing
             session.Account.VaiTro,
             session.Account.MaNhanVien,
             session.Account.MaDocGia,
+            session.Account.QuyenDuLieu,
             session.Account.BatBuocDoiMatKhau);
     }
 
@@ -119,6 +120,7 @@ public sealed class AuthService(ITaiKhoanRepository repository, IPasswordHashing
         VaiTro = account.VaiTro,
         MaNhanVien = account.MaNhanVien,
         MaDocGia = account.MaDocGia,
+        QuyenDuLieu = account.QuyenDuLieu,
         BatBuocDoiMatKhau = account.BatBuocDoiMatKhau
     };
 

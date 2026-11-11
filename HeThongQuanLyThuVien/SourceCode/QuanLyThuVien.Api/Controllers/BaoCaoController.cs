@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuanLyThuVien.Api.Authorization;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
 using QuanLyThuVien.Application.Services;
@@ -10,6 +11,7 @@ namespace QuanLyThuVien.Api.Controllers;
 [ApiController]
 [Route("api/baocao")]
 [Authorize(Roles = AccountRoles.Staff)]
+[EnforceDataPermissions]
 public sealed class BaoCaoController(IThongKeService service) : ControllerBase
 {
     [HttpGet("sach-dang-muon")]

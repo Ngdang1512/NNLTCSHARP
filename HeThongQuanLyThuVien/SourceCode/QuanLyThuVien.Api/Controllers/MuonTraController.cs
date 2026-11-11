@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuanLyThuVien.Api.Authorization;
 using System.Security.Claims;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
@@ -10,6 +11,7 @@ namespace QuanLyThuVien.Api.Controllers;
 
 [ApiController]
 [Route("api/muontra")]
+[EnforceDataPermissions]
 public sealed class MuonTraController(IMuonTraService service) : ControllerBase
 {
     [Authorize(Roles = AccountRoles.Reader)]
@@ -107,6 +109,7 @@ public sealed class MuonTraController(IMuonTraService service) : ControllerBase
 
     [HttpPost("{id:int}/gia-han")]
     [Authorize(Roles = AccountRoles.Librarian)]
+    [RequireDataPermission(DataPermissions.Update)]
     public async Task<IActionResult> Renew(int id, CancellationToken ct)
     {
         try

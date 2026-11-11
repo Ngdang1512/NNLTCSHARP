@@ -27,6 +27,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
         if (await repository.UserNameExistsAsync(normalized, null, ct))
             throw new AccountConflictException("Tên đăng nhập đã được sử dụng.");
         await ValidateRoleLinkAsync(request.VaiTro, request.MaNhanVien, request.MaDocGia, ct);
+        ValidateDataPermissions(request.QuyenDuLieu);
         EnsurePassword(request.MatKhau);
 
         var account = new TaiKhoan
@@ -38,6 +39,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
             TrangThai = "Hoạt động",
             MaNhanVien = request.MaNhanVien,
             MaDocGia = request.MaDocGia,
+            QuyenDuLieu = PermissionsForRole(request.VaiTro, request.QuyenDuLieu),
             BatBuocDoiMatKhau = request.BatBuocDoiMatKhau,
             MatKhauHash = string.Empty
         };
@@ -77,6 +79,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
             TenHienThi = reader.HoTen,
             VaiTro = AccountRoles.Reader,
             TrangThai = "Hoạt động",
+            QuyenDuLieu = DataPermissions.View,
             BatBuocDoiMatKhau = false,
             MatKhauHash = string.Empty
         };
@@ -92,10 +95,12 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
         if (id == actorId && account.VaiTro != request.VaiTro)
             throw new AccountForbiddenException("Không thể tự thay đổi vai trò của tài khoản đang đăng nhập.");
         await ValidateRoleLinkAsync(request.VaiTro, request.MaNhanVien, request.MaDocGia, ct);
+        ValidateDataPermissions(request.QuyenDuLieu);
         account.TenHienThi = request.TenHienThi.Trim();
         account.VaiTro = request.VaiTro;
         account.MaNhanVien = request.MaNhanVien;
         account.MaDocGia = request.MaDocGia;
+        account.QuyenDuLieu = PermissionsForRole(request.VaiTro, request.QuyenDuLieu);
         account.BatBuocDoiMatKhau = request.BatBuocDoiMatKhau;
         account.CapNhatLucUtc = DateTime.UtcNow;
         try { await repository.SaveAdministrativeChangesAsync(account, true, ct); }
@@ -148,6 +153,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
             TenHienThi = displayName,
             VaiTro = AccountRoles.Admin,
             TrangThai = "Hoạt động",
+            QuyenDuLieu = DataPermissions.Full,
             BatBuocDoiMatKhau = false
         };
         account.MatKhauHash = passwordHasher.Hash(account, password);
@@ -180,6 +186,19 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
         if (!PasswordPolicy.IsStrong(password)) throw new PasswordPolicyException(PasswordPolicy.Message);
     }
 
+    private static void ValidateDataPermissions(int permissions)
+    {
+        if (!DataPermissions.IsValid(permissions))
+            throw new AccountConflictException("Quyền dữ liệu không hợp lệ.");
+    }
+
+    private static int PermissionsForRole(string role, int requestedPermissions) => role switch
+    {
+        AccountRoles.Admin => DataPermissions.Full,
+        AccountRoles.Reader => DataPermissions.View,
+        _ => requestedPermissions
+    };
+
     private static AccountDto Map(TaiKhoan account) => new()
     {
         MaTaiKhoan = account.MaTaiKhoan,
@@ -189,6 +208,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
         TrangThai = account.TrangThai,
         MaNhanVien = account.MaNhanVien,
         MaDocGia = account.MaDocGia,
+        QuyenDuLieu = account.QuyenDuLieu,
         BatBuocDoiMatKhau = account.BatBuocDoiMatKhau,
         SoLanDangNhapThatBai = account.SoLanDangNhapThatBai,
         KhoaDenUtc = account.KhoaDenUtc,

@@ -36,8 +36,12 @@ public sealed class OpaqueBearerAuthenticationHandler(
             new(ClaimTypes.GivenName, principal.DisplayName),
             new(ClaimTypes.Role, principal.Role),
             new("session_id", principal.SessionId.ToString("D")),
+            new("data_permissions", principal.DataPermissions.ToString()),
             new("must_change_password", principal.MustChangePassword ? "true" : "false")
         };
+        // ADMIN kế thừa toàn bộ quyền nghiệp vụ của THU_THU.
+        if (principal.Role == QuanLyThuVien.Domain.Enums.AccountRoles.Admin)
+            claims.Add(new Claim(ClaimTypes.Role, QuanLyThuVien.Domain.Enums.AccountRoles.Librarian));
         if (principal.EmployeeId.HasValue) claims.Add(new Claim("employee_id", principal.EmployeeId.Value.ToString()));
         if (principal.ReaderId.HasValue) claims.Add(new Claim("reader_id", principal.ReaderId.Value.ToString()));
         var identity = new ClaimsIdentity(claims, LibraryAuthenticationDefaults.Scheme);

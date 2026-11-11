@@ -19,6 +19,7 @@ public sealed class AuthUserDto
     public string VaiTro { get; init; } = string.Empty;
     public int? MaNhanVien { get; init; }
     public int? MaDocGia { get; init; }
+    public int QuyenDuLieu { get; init; }
     public bool BatBuocDoiMatKhau { get; init; }
 }
 
@@ -87,6 +88,7 @@ public sealed class AccountDto
     public string TrangThai { get; init; } = string.Empty;
     public int? MaNhanVien { get; init; }
     public int? MaDocGia { get; init; }
+    public int QuyenDuLieu { get; init; }
     public bool BatBuocDoiMatKhau { get; init; }
     public int SoLanDangNhapThatBai { get; init; }
     public DateTime? KhoaDenUtc { get; init; }
@@ -114,6 +116,9 @@ public sealed class CreateAccountRequestDto : IValidatableObject
     [Range(1, int.MaxValue)]
     public int? MaDocGia { get; init; }
 
+    [Range(0, 31)]
+    public int QuyenDuLieu { get; init; } = 31;
+
     public bool BatBuocDoiMatKhau { get; init; } = true;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -136,6 +141,9 @@ public sealed class UpdateAccountRequestDto
 
     [Range(1, int.MaxValue)]
     public int? MaDocGia { get; init; }
+
+    [Range(0, 31)]
+    public int QuyenDuLieu { get; init; } = 31;
 
     public bool BatBuocDoiMatKhau { get; init; }
 }

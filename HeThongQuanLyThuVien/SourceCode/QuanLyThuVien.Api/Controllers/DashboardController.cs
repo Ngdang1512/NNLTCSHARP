@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuanLyThuVien.Api.Authorization;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
 using QuanLyThuVien.Domain.Enums;
@@ -9,6 +10,7 @@ namespace QuanLyThuVien.Api.Controllers;
 [ApiController]
 [Route("api/dashboard")]
 [Authorize(Roles = AccountRoles.Staff)]
+[EnforceDataPermissions]
 public sealed class DashboardController(IThongKeService service) : ControllerBase
 {
     [HttpGet("tong-quan")]

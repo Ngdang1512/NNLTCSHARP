@@ -17,6 +17,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private NumericUpDown numEmployeeId = null!, numReaderId = null!;
         private ComboBox cboRole = null!, cboRoleFilter = null!, cboStatusFilter = null!;
         private CheckBox chkMustChangePassword = null!;
+        private CheckBox chkView = null!, chkCreate = null!, chkUpdate = null!, chkDelete = null!, chkExport = null!;
         private DataGridView grid = null!;
         private AppButton btnCreate = null!, btnUpdate = null!, btnStatus = null!, btnReset = null!;
 
@@ -34,6 +35,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             txtUserName = Ui.TextBox();
             txtDisplayName = Ui.TextBox();
             cboRole = Ui.ComboBox(new object[] { AccountRoles.Admin, AccountRoles.Librarian, AccountRoles.Reader }, 1);
+            cboRole.SelectedIndexChanged += (_, _) => ApplyRolePermissionRules();
             numEmployeeId = Ui.Number(0, int.MaxValue, 0);
             numReaderId = Ui.Number(0, int.MaxValue, 0);
             txtPassword = Ui.TextBox();
@@ -56,7 +58,23 @@ namespace QuanLyThuVien.Desktop.UserControls
             fields.Add("Mã nhân viên", numEmployeeId);
             fields.Add("Mã độc giả", numReaderId);
             fields.Add("Mật khẩu mới", txtPassword);
+            chkView = PermissionCheckBox("Xem");
+            chkCreate = PermissionCheckBox("Thêm");
+            chkUpdate = PermissionCheckBox("Sửa");
+            chkDelete = PermissionCheckBox("Xóa");
+            chkExport = PermissionCheckBox("Xuất dữ liệu");
+            var permissions = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Margin = new Padding(0, 0, 0, 8),
+                BackColor = UiTheme.Surface
+            };
+            permissions.Controls.AddRange([Ui.FieldLabel("Quyền dữ liệu:"), chkView, chkCreate, chkUpdate, chkDelete, chkExport]);
+            fields.AddFull(permissions);
             fields.AddFull(chkMustChangePassword);
+            ApplyRolePermissionRules();
 
             var note = Ui.Hint("Thủ thư và độc giả cần liên kết với hồ sơ đang hoạt động. Mật khẩu mới tối thiểu 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.");
 
@@ -96,6 +114,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             grid.Columns.Add("Role", "Vai trò");
             grid.Columns.Add("Link", "Mã hồ sơ");
             grid.Columns.Add("Status", "Trạng thái");
+            grid.Columns.Add("Permissions", "Quyền dữ liệu");
             grid.Columns.Add(new DataGridViewCheckBoxColumn
             {
                 Name = "MustChangePassword",
@@ -133,8 +152,9 @@ namespace QuanLyThuVien.Desktop.UserControls
                 foreach (var account in rows)
                 {
                     var link = account.MaNhanVien.HasValue ? $"NV #{account.MaNhanVien}" : account.MaDocGia.HasValue ? $"ĐG #{account.MaDocGia}" : "—";
-                    grid.Rows.Add(account.MaTaiKhoan, account.TenDangNhap, account.TenHienThi, account.VaiTro, link,
-                        account.TrangThai, account.BatBuocDoiMatKhau);
+                    var rowIndex = grid.Rows.Add(account.MaTaiKhoan, account.TenDangNhap, account.TenHienThi, account.VaiTro, link,
+                        account.TrangThai, PermissionText(account.QuyenDuLieu), account.BatBuocDoiMatKhau);
+                    grid.Rows[rowIndex].Tag = account;
                 }
                 UpdateStatusButton();
             }
@@ -147,7 +167,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             try
             {
                 SetBusy(true);
-                var result = await _api.CreateAsync(new CreateAccountRequestDto { TenDangNhap = txtUserName.Text.Trim(), TenHienThi = txtDisplayName.Text.Trim(), MatKhau = txtPassword.Text, VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId), BatBuocDoiMatKhau = chkMustChangePassword.Checked }, CancellationToken.None);
+                var result = await _api.CreateAsync(new CreateAccountRequestDto { TenDangNhap = txtUserName.Text.Trim(), TenHienThi = txtDisplayName.Text.Trim(), MatKhau = txtPassword.Text, VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId), QuyenDuLieu = SelectedPermissions(), BatBuocDoiMatKhau = chkMustChangePassword.Checked }, CancellationToken.None);
                 await LoadAccountsAsync(); ClearForm(); MessageBox.Show($"Đã tạo tài khoản #{result.MaTaiKhoan}.", "Quản lý tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi API tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -160,7 +180,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             if (!ValidateForm(false)) return;
             try
             {
-                SetBusy(true); await _api.UpdateAsync(id, new UpdateAccountRequestDto { TenHienThi = txtDisplayName.Text.Trim(), VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId), BatBuocDoiMatKhau = chkMustChangePassword.Checked }, CancellationToken.None);
+                SetBusy(true); await _api.UpdateAsync(id, new UpdateAccountRequestDto { TenHienThi = txtDisplayName.Text.Trim(), VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId), QuyenDuLieu = SelectedPermissions(), BatBuocDoiMatKhau = chkMustChangePassword.Checked }, CancellationToken.None);
                 await LoadAccountsAsync(); MessageBox.Show("Đã cập nhật hồ sơ và vai trò.", "Quản lý tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi API tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -193,6 +213,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             var link = row.Cells["Link"].Value?.ToString() ?? "";
             if (link.StartsWith("NV #") && int.TryParse(link[4..], out var employeeId)) numEmployeeId.Value = employeeId;
             if (link.StartsWith("ĐG #") && int.TryParse(link[4..], out var readerId)) numReaderId.Value = readerId;
+            if (row.Tag is AccountDto account) SetPermissions(account.QuyenDuLieu);
             chkMustChangePassword.Checked = row.Cells["MustChangePassword"].Value is true;
             txtPassword.Clear(); UpdateStatusButton();
         }
@@ -214,7 +235,58 @@ namespace QuanLyThuVien.Desktop.UserControls
         }
 
         private static int? NumberOrNull(NumericUpDown n) => n.Value == 0 ? null : (int)n.Value;
+        private static CheckBox PermissionCheckBox(string text) => new()
+        {
+            Text = text,
+            AutoSize = true,
+            Checked = true,
+            Font = UiTheme.Body,
+            ForeColor = UiTheme.TextSecondary,
+            Margin = new Padding(0, 0, 18, 0)
+        };
+
+        private int SelectedPermissions() =>
+            (chkView.Checked ? DataPermissions.View : 0)
+            | (chkCreate.Checked ? DataPermissions.Create : 0)
+            | (chkUpdate.Checked ? DataPermissions.Update : 0)
+            | (chkDelete.Checked ? DataPermissions.Delete : 0)
+            | (chkExport.Checked ? DataPermissions.Export : 0);
+
+        private void SetPermissions(int permissions)
+        {
+            chkView.Checked = DataPermissions.Includes(permissions, DataPermissions.View);
+            chkCreate.Checked = DataPermissions.Includes(permissions, DataPermissions.Create);
+            chkUpdate.Checked = DataPermissions.Includes(permissions, DataPermissions.Update);
+            chkDelete.Checked = DataPermissions.Includes(permissions, DataPermissions.Delete);
+            chkExport.Checked = DataPermissions.Includes(permissions, DataPermissions.Export);
+        }
+
+        private void ApplyRolePermissionRules()
+        {
+            if (chkView is null) return;
+            var fixedPermissions = cboRole.Text switch
+            {
+                AccountRoles.Admin => DataPermissions.Full,
+                AccountRoles.Reader => DataPermissions.View,
+                _ => -1
+            };
+            var editable = fixedPermissions < 0;
+            foreach (var checkBox in new[] { chkView, chkCreate, chkUpdate, chkDelete, chkExport }) checkBox.Enabled = editable;
+            if (!editable) SetPermissions(fixedPermissions);
+        }
+
+        private static string PermissionText(int permissions)
+        {
+            var names = new List<string>();
+            if (DataPermissions.Includes(permissions, DataPermissions.View)) names.Add("Xem");
+            if (DataPermissions.Includes(permissions, DataPermissions.Create)) names.Add("Thêm");
+            if (DataPermissions.Includes(permissions, DataPermissions.Update)) names.Add("Sửa");
+            if (DataPermissions.Includes(permissions, DataPermissions.Delete)) names.Add("Xóa");
+            if (DataPermissions.Includes(permissions, DataPermissions.Export)) names.Add("Xuất");
+            return names.Count == 0 ? "Không có" : string.Join(", ", names);
+        }
+
         private void SetBusy(bool busy) { btnCreate.Enabled = btnUpdate.Enabled = btnStatus.Enabled = btnReset.Enabled = !busy; Cursor = busy ? Cursors.WaitCursor : Cursors.Default; }
-        private void ClearForm() { txtId.Clear(); txtUserName.Clear(); txtDisplayName.Clear(); txtPassword.Clear(); cboRole.SelectedItem = AccountRoles.Librarian; numEmployeeId.Value = 0; numReaderId.Value = 0; chkMustChangePassword.Checked = true; grid.ClearSelection(); UpdateStatusButton(); }
+        private void ClearForm() { txtId.Clear(); txtUserName.Clear(); txtDisplayName.Clear(); txtPassword.Clear(); cboRole.SelectedItem = AccountRoles.Librarian; SetPermissions(DataPermissions.Full); numEmployeeId.Value = 0; numReaderId.Value = 0; chkMustChangePassword.Checked = true; grid.ClearSelection(); UpdateStatusButton(); }
     }
 }

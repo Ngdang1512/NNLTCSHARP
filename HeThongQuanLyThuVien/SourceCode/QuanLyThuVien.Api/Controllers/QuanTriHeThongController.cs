@@ -44,7 +44,8 @@ public sealed class QuanTriHeThongController(
             "TaiKhoan",
             cancellationToken,
             "[MaTaiKhoan], [TenDangNhap], [TenDangNhapChuanHoa], [TenHienThi], [VaiTro], " +
-            "[TrangThai], [MaNhanVien], [MaDocGia], [BatBuocDoiMatKhau], [NgayTaoUtc], [CapNhatLucUtc], [KhoaDenUtc]");
+            "[TrangThai], [MaNhanVien], [MaDocGia], [QuyenDuLieu], [BatBuocDoiMatKhau], " +
+            "[NgayTaoUtc], [CapNhatLucUtc], [KhoaDenUtc]");
 
         // Chỉ sao lưu dữ liệu nghiệp vụ. Bảng phiên và hash mật khẩu được cố ý loại bỏ.
         var document = new

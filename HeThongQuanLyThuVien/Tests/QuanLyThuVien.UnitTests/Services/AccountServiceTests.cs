@@ -46,6 +46,7 @@ public sealed class AccountServiceTests
         var stored = Assert.IsType<TaiKhoan>(repository.AddedAccount);
         Assert.Equal("DOCGIA.MOI", stored.TenDangNhapChuanHoa);
         Assert.Equal(reader.MaDocGia, stored.MaDocGia);
+        Assert.Equal(DataPermissions.View, stored.QuyenDuLieu);
         Assert.False(stored.BatBuocDoiMatKhau);
         Assert.Equal("hash:" + StrongPassword, stored.MatKhauHash);
         Assert.Equal(reader.MaDocGia, account.MaDocGia);
