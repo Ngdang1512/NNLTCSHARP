@@ -25,6 +25,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private readonly string _nguoiLap;
         private readonly List<SachMuonOptionDto> _sachConHang = [];
         private decimal? _mucPhatMoiNgay;
+        private CauHinhThuVienDto? _configuration;
         private PageTabs? _tabs;
 
         public MuonTraControl(string nguoiLap = "")
@@ -56,6 +57,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             cboDocGia = Ui.ComboBox();
             dtpNgayMuon = Ui.DatePicker(DateTime.Now);
             dtpHanTra = Ui.DatePicker(DateTime.Now.AddDays(14)); // Mặc định cho mượn 14 ngày
+            dtpNgayMuon.ValueChanged += (_, _) => ApplyConfiguredDueDate();
 
             var btnLapPhieu = Ui.Button("Lập phiếu mượn", ButtonKind.Primary);
             btnLapPhieu.Click += ApiBtnLapPhieu_Click;
@@ -97,6 +99,12 @@ namespace QuanLyThuVien.Desktop.UserControls
             var card = new CardPanel("Lập phiếu mượn mới", autoHeight: false);
             card.AddRow(body, fill: true);
             return card;
+        }
+
+        private void ApplyConfiguredDueDate()
+        {
+            if (_configuration is not null)
+                dtpHanTra.Value = dtpNgayMuon.Value.Date.AddDays(_configuration.SoNgayMuon);
         }
 
         private Control BuildLoanListPage()

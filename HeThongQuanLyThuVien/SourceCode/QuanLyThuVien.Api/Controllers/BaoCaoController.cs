@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuanLyThuVien.Api.Authorization;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
 using QuanLyThuVien.Application.Services;
@@ -10,6 +11,7 @@ namespace QuanLyThuVien.Api.Controllers;
 [ApiController]
 [Route("api/baocao")]
 [Authorize(Roles = AccountRoles.Staff)]
+[EnforceDataPermissions]
 public sealed class BaoCaoController(IThongKeService service) : ControllerBase
 {
     [HttpGet("sach-dang-muon")]
@@ -33,6 +35,14 @@ public sealed class BaoCaoController(IThongKeService service) : ControllerBase
         [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken ct)
     {
         try { return Ok(await service.GetTienPhatAsync(from, to, ct)); }
+        catch (ReportRequestException ex) { return BadRequest(new ProblemDetails { Title = ex.Message, Status = 400 }); }
+    }
+
+    [HttpGet("sach-mat-hong")]
+    public async Task<ActionResult<IReadOnlyList<SachMatHongBaoCaoDto>>> SachMatHong(
+        [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken ct)
+    {
+        try { return Ok(await service.GetSachMatHongAsync(from, to, ct)); }
         catch (ReportRequestException ex) { return BadRequest(new ProblemDetails { Title = ex.Message, Status = 400 }); }
     }
 }

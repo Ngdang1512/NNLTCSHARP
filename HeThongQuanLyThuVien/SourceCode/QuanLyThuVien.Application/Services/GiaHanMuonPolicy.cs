@@ -24,14 +24,15 @@ public static class GiaHanMuonPolicy
     /// <param name="conNo">Tiền phạt còn nợ; <c>null</c> khi có khoản phạt chưa xác định được mức thu.</param>
     /// <param name="homNay">Ngày hiện tại dùng để kiểm tra quá hạn.</param>
     public static string? KiemTra(
-        int soLuongConMuon, DateTime hanTra, int soLanGiaHan, decimal? conNo, DateTime homNay)
+        int soLuongConMuon, DateTime hanTra, int soLanGiaHan, decimal? conNo, DateTime homNay,
+        int soLanToiDa = SoLanToiDa)
     {
         if (soLuongConMuon <= 0)
             return "Phiếu mượn đã hoàn tất, không thể gia hạn.";
         if (hanTra.Date < homNay.Date)
             return "Phiếu mượn đã quá hạn, không thể gia hạn. Vui lòng xử lý trả sách trước.";
-        if (soLanGiaHan >= SoLanToiDa)
-            return $"Phiếu mượn đã gia hạn đủ {SoLanToiDa} lần, không thể gia hạn thêm.";
+        if (soLanGiaHan >= soLanToiDa)
+            return $"Phiếu mượn đã gia hạn đủ {soLanToiDa} lần, không thể gia hạn thêm.";
         if (conNo is null)
             return "Có khoản phạt chưa xác định mức thu, không thể gia hạn. Vui lòng kiểm tra tiền phạt trước.";
         if (conNo > 0)

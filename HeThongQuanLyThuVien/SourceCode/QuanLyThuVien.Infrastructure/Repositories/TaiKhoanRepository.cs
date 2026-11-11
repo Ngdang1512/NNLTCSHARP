@@ -90,6 +90,8 @@ public sealed class TaiKhoanRepository(LibraryDbContext db) : ITaiKhoanRepositor
         var entry = db.Entry(account);
         var oldRole = entry.Property(x => x.VaiTro).OriginalValue;
         var oldStatus = entry.Property(x => x.TrangThai).OriginalValue;
+        var oldDataPermissions = entry.Property(x => x.QuyenDuLieu).OriginalValue;
+        var oldMustChangePassword = entry.Property(x => x.BatBuocDoiMatKhau).OriginalValue;
         var leavesActiveAdmin = oldRole == AccountRoles.Admin && oldStatus == "Hoạt động"
             && (account.VaiTro != AccountRoles.Admin || account.TrangThai != "Hoạt động");
         if (guardLastAdmin && leavesActiveAdmin
@@ -97,7 +99,9 @@ public sealed class TaiKhoanRepository(LibraryDbContext db) : ITaiKhoanRepositor
             throw new LastAdminAccountException();
 
         await db.SaveChangesAsync(ct);
-        if (oldRole != account.VaiTro || oldStatus != account.TrangThai)
+        if (oldRole != account.VaiTro || oldStatus != account.TrangThai
+            || oldDataPermissions != account.QuyenDuLieu
+            || oldMustChangePassword != account.BatBuocDoiMatKhau)
             await RevokeSessionsForAccountAsync(account.MaTaiKhoan, DateTime.UtcNow, ct);
         await transaction.CommitAsync(ct);
     }

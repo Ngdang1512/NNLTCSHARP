@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using QuanLyThuVien.Api.Authorization;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
 using QuanLyThuVien.Application.Services;
@@ -10,6 +11,7 @@ namespace QuanLyThuVien.Api.Controllers;
 [ApiController]
 [Route("api/sach")]
 [Authorize(Roles = AccountRoles.Staff)]
+[EnforceDataPermissions]
 public sealed class SachController(ISachService sachService) : ControllerBase
 {
     [AllowAnonymous]
@@ -21,6 +23,8 @@ public sealed class SachController(ISachService sachService) : ControllerBase
         [FromQuery] bool onlyDeleted = false,
         CancellationToken cancellationToken = default)
     {
+        if ((includeDeleted || onlyDeleted) && !User.IsInRole(AccountRoles.Librarian))
+            return Forbid();
         var books = await sachService.SearchAsync(
             search, maTheLoai, includeDeleted, onlyDeleted, cancellationToken);
         return Ok(books);
@@ -92,6 +96,7 @@ public sealed class SachController(ISachService sachService) : ControllerBase
 
     [HttpPost("{id:int}/restore")]
     [Authorize(Roles = AccountRoles.Librarian)]
+    [RequireDataPermission(DataPermissions.Update)]
     public async Task<IActionResult> Restore(int id, CancellationToken cancellationToken)
     {
         try

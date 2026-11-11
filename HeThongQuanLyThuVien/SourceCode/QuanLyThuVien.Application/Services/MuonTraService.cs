@@ -14,25 +14,29 @@ public sealed class MuonTraService(IMuonTraRepository repository) : IMuonTraServ
         bool chiQuaHan, CancellationToken cancellationToken)
     {
         var loans = await repository.SearchAsync(search, trangThai, loaiNgay, tuNgay, denNgay, chiQuaHan, cancellationToken);
-        return loans.Select(MapHeader).ToList();
+        var configuration = await repository.GetCauHinhThuVienAsync(cancellationToken);
+        return loans.Select(loan => MapHeader(loan, configuration)).ToList();
     }
 
     public async Task<MuonTraChiTietDto?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         var loan = await repository.GetByIdAsync(id, cancellationToken);
-        return loan is null ? null : MapDetail(loan);
+        if (loan is null) return null;
+        return MapDetail(loan, await repository.GetCauHinhThuVienAsync(cancellationToken));
     }
 
     public async Task<IReadOnlyList<MuonTraDto>> GetForReaderAsync(int readerId, CancellationToken cancellationToken)
     {
         var loans = await repository.GetForReaderAsync(readerId, cancellationToken);
-        return loans.Select(MapHeader).ToList();
+        var configuration = await repository.GetCauHinhThuVienAsync(cancellationToken);
+        return loans.Select(loan => MapHeader(loan, configuration)).ToList();
     }
 
     public async Task<MuonTraChiTietDto?> GetByIdForReaderAsync(int readerId, int maPhieu, CancellationToken cancellationToken)
     {
         var loan = await repository.GetByIdForReaderAsync(readerId, maPhieu, cancellationToken);
-        return loan is null ? null : MapDetail(loan);
+        if (loan is null) return null;
+        return MapDetail(loan, await repository.GetCauHinhThuVienAsync(cancellationToken));
     }
 
     public Task<IReadOnlyList<SachMuonOptionDto>> GetSachConHangAsync(CancellationToken cancellationToken) =>
@@ -57,20 +61,25 @@ public sealed class MuonTraService(IMuonTraRepository repository) : IMuonTraServ
         }).ToList();
     }
 
-    public async Task<MuonTraChiTietDto> CreateAsync(TaoMuonTraDto request, CancellationToken cancellationToken) =>
-        MapDetail(await repository.CreateAsync(request, cancellationToken));
+    public async Task<MuonTraChiTietDto> CreateAsync(TaoMuonTraDto request, CancellationToken cancellationToken)
+    {
+        var loan = await repository.CreateAsync(request, cancellationToken);
+        return MapDetail(loan, await repository.GetCauHinhThuVienAsync(cancellationToken));
+    }
 
     public async Task<MuonTraChiTietDto?> TraChiTietAsync(
         int maPhieu, int maChiTiet, TraChiTietDto request, CancellationToken cancellationToken)
     {
         var loan = await repository.TraChiTietAsync(maPhieu, maChiTiet, request, cancellationToken);
-        return loan is null ? null : MapDetail(loan);
+        if (loan is null) return null;
+        return MapDetail(loan, await repository.GetCauHinhThuVienAsync(cancellationToken));
     }
 
     public async Task<MuonTraChiTietDto?> GiaHanAsync(int maPhieu, CancellationToken cancellationToken)
     {
         var loan = await repository.GiaHanAsync(maPhieu, cancellationToken);
-        return loan is null ? null : MapDetail(loan);
+        if (loan is null) return null;
+        return MapDetail(loan, await repository.GetCauHinhThuVienAsync(cancellationToken));
     }
 
     public Task<TienPhatDto?> GetTienPhatAsync(int maPhieu, CancellationToken cancellationToken) =>
@@ -93,12 +102,20 @@ public sealed class MuonTraService(IMuonTraRepository repository) : IMuonTraServ
     public Task<CauHinhTienPhatDto> SetCauHinhTienPhatAsync(decimal mucPhatMoiNgay, CancellationToken cancellationToken) =>
         repository.SetCauHinhTienPhatAsync(mucPhatMoiNgay, cancellationToken);
 
-    private static MuonTraDto MapHeader(PhieuMuon loan)
+    public Task<CauHinhThuVienDto> GetCauHinhThuVienAsync(CancellationToken cancellationToken) =>
+        repository.GetCauHinhThuVienAsync(cancellationToken);
+
+    public Task<CauHinhThuVienDto> SetCauHinhThuVienAsync(
+        CapNhatCauHinhThuVienDto request, CancellationToken cancellationToken) =>
+        repository.SetCauHinhThuVienAsync(request, cancellationToken);
+
+    private static MuonTraDto MapHeader(PhieuMuon loan, CauHinhThuVienDto configuration)
     {
         var outstanding = loan.ChiTiets.Sum(item => item.SoLuongMuon - item.SoLuongDaXuLy);
         var conNo = GiaHanMuonPolicy.TinhConNo(loan.ChiTiets.SelectMany(item => item.LichSuTra));
         var lyDoKhongGiaHan = GiaHanMuonPolicy.KiemTra(
-            outstanding, loan.HanTra, loan.SoLanGiaHan, conNo, DateTime.Today);
+            outstanding, loan.HanTra, loan.SoLanGiaHan, conNo, DateTime.Today,
+            configuration.SoLanGiaHanToiDa);
 
         return new MuonTraDto
         {
@@ -111,16 +128,16 @@ public sealed class MuonTraService(IMuonTraRepository repository) : IMuonTraServ
             SoLuongConMuon = outstanding,
             TrangThai = GetStatus(loan, outstanding),
             SoLanGiaHan = loan.SoLanGiaHan,
-            SoLanGiaHanToiDa = GiaHanMuonPolicy.SoLanToiDa,
-            SoNgayGiaHanMoiLan = GiaHanMuonPolicy.SoNgayMoiLan,
+            SoLanGiaHanToiDa = configuration.SoLanGiaHanToiDa,
+            SoNgayGiaHanMoiLan = configuration.SoNgayMoiLanGiaHan,
             CoTheGiaHan = lyDoKhongGiaHan is null,
             LyDoKhongGiaHan = lyDoKhongGiaHan
         };
     }
 
-    private static MuonTraChiTietDto MapDetail(PhieuMuon loan)
+    private static MuonTraChiTietDto MapDetail(PhieuMuon loan, CauHinhThuVienDto configuration)
     {
-        var header = MapHeader(loan);
+        var header = MapHeader(loan, configuration);
         return new MuonTraChiTietDto
         {
             MaPhieu = header.MaPhieu,

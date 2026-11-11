@@ -37,7 +37,7 @@ Chưa gom thành hằng số; khi sửa phải giữ đúng nguyên văn vì có
 | `Domain` | Entity, enum (`AccountRoles`), exception nghiệp vụ | Xong |
 | `Application` | DTO, interface, service nghiệp vụ, validate | Xong cho các module quản trị |
 | `Infrastructure` | EF Core `LibraryDbContext`, repository, SQL schema | Xong cho các module quản trị |
-| `Api` | REST API dùng chung cho Desktop và Web | Xong 77 endpoint |
+| `Api` | REST API dùng chung cho Desktop và Web | Xong 78 endpoint |
 | `Desktop` | WinForms cho Admin + Thủ thư, có cả màn hình độc giả | Xong phần quản trị |
 | `Web` | ASP.NET Core MVC cho độc giả | Xong: tra cứu, mượn/đặt sách, đăng ký, lịch sử, hồ sơ |
 | `Tests` | xUnit cho nghiệp vụ `YeuCauMuonService`, `YeuCauKhoaTaiKhoanService` và `AccountService` | 39 test |
@@ -97,6 +97,7 @@ Token là opaque bearer, gửi qua header `Authorization: Bearer <accessToken>`.
 | GET | `/api/muontra/qua-han` | Staff | Danh sách quá hạn |
 | GET | `/api/muontra/{id}` | Staff | |
 | POST | `/api/muontra` | Staff | Lập phiếu mượn |
+| POST | `/api/muontra/{id}/gia-han` | Staff | Gia hạn tối đa 2 lần, mỗi lần 7 ngày; chặn nếu quá hạn hoặc còn nợ phạt |
 | PATCH | `/api/muontra/{id}/chi-tiet/{detailId}/tra` | Staff | Nhận trả |
 | GET/PATCH | `/api/muontra/{id}/tien-phat` | Staff | Xem / điều chỉnh phạt |
 | POST | `/api/muontra/{id}/tien-phat/thu` | Staff | Thu tiền phạt |
@@ -184,7 +185,7 @@ Quy tắc nghiệp vụ:
 Còn thiếu (thuộc phần việc user):
 
 1. **Đổi mật khẩu trên Web** — API đã có `/api/auth/change-password` nhưng Web chưa có form.
-2. **Gia hạn phiếu mượn trực tuyến** — chưa có endpoint; hiện thủ thư xử lý ở quầy.
+2. **Gia hạn phiếu mượn trực tuyến trên Web** — API và Desktop đã có (`POST /api/muontra/{id}/gia-han`); Web chưa có nút gia hạn.
 
 ### Cấu trúc Web hiện tại
 

@@ -16,6 +16,9 @@ internal sealed class ThongKeApiClient
     public async Task<IReadOnlyList<DashboardHoatDongDto>> GetDashboardHoatDongAsync(CancellationToken ct) =>
         await GetAsync<List<DashboardHoatDongDto>>("api/dashboard/hoat-dong", ct);
 
+    public Task<DashboardThongBaoDto> GetDashboardThongBaoAsync(CancellationToken ct) =>
+        GetAsync<DashboardThongBaoDto>("api/dashboard/thong-bao", ct);
+
     public Task<IReadOnlyList<SachDangMuonBaoCaoDto>> GetSachDangMuonAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
         GetListAsync<SachDangMuonBaoCaoDto>("api/baocao/sach-dang-muon", from, to, null, ct);
 
@@ -24,6 +27,9 @@ internal sealed class ThongKeApiClient
 
     public Task<TienPhatBaoCaoDto> GetTienPhatAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
         GetAsync<TienPhatBaoCaoDto>($"api/baocao/tien-phat?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}", ct);
+
+    public Task<IReadOnlyList<SachMatHongBaoCaoDto>> GetSachMatHongAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
+        GetListAsync<SachMatHongBaoCaoDto>("api/baocao/sach-mat-hong", from, to, null, ct);
 
     private static async Task<IReadOnlyList<T>> GetListAsync<T>(string path, DateOnly from, DateOnly to, int? top, CancellationToken ct)
     {

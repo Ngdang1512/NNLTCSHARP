@@ -144,6 +144,8 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
             entity.Property(account => account.TenHienThi).HasMaxLength(200).IsRequired();
             entity.Property(account => account.VaiTro).HasMaxLength(20).IsRequired();
             entity.Property(account => account.TrangThai).HasMaxLength(20).HasDefaultValue("Hoạt động").IsRequired();
+            entity.Property(account => account.QuyenDuLieu).HasDefaultValue(DataPermissions.Full);
+            entity.Property(account => account.BatBuocDoiMatKhau).HasDefaultValue(false);
             entity.Property(account => account.SoLanDangNhapThatBai).HasDefaultValue(0);
             entity.Property(account => account.NgayTaoUtc).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
             entity.Property(account => account.CapNhatLucUtc).HasColumnType("datetime2");
@@ -212,6 +214,12 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
         {
             entity.ToTable("CauHinhTienPhat"); entity.HasKey(x => x.Id);
             entity.Property(x => x.MucPhatMoiNgay).HasColumnType("decimal(18,2)");
+            entity.Property(x => x.SoSachMuonToiDa).HasDefaultValue(5);
+            entity.Property(x => x.SoNgayMuon).HasDefaultValue(14);
+            entity.Property(x => x.SoLanGiaHanToiDa).HasDefaultValue(2);
+            entity.Property(x => x.SoNgayMoiLanGiaHan).HasDefaultValue(7);
+            entity.Property(x => x.SoNgayQuaHanKhoaThe).HasDefaultValue(30);
+            entity.Property(x => x.ThoiHanTheThang).HasDefaultValue(12);
             entity.Property(x => x.CapNhatLuc).HasColumnType("datetime2");
         });
         modelBuilder.Entity<YeuCauMuon>(entity =>

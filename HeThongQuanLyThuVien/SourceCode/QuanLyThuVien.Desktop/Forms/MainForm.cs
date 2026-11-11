@@ -13,6 +13,7 @@ namespace QuanLyThuVien.Desktop.Forms
     {
         private readonly string _role;
         private readonly string _username;
+        private readonly int _dataPermissions;
         private readonly Action _returnToLogin;
         private readonly AuthApiClient _authApi = new();
         private bool _handlingSessionExpiry;
@@ -26,6 +27,7 @@ namespace QuanLyThuVien.Desktop.Forms
             InitializeComponent();
             _role = user.VaiTro;
             _username = user.TenHienThi;
+            _dataPermissions = user.QuyenDuLieu;
             _returnToLogin = returnToLogin;
 
             SetupMainLayout();
@@ -64,7 +66,7 @@ namespace QuanLyThuVien.Desktop.Forms
             var nav = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill, ColumnCount = 1, BackColor = UiTheme.Sidebar,
-                Margin = Padding.Empty, Padding = new Padding(0, 8, 0, 0)
+                Margin = Padding.Empty, Padding = new Padding(0, 8, 0, 0), AutoScroll = true
             };
             nav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
@@ -76,27 +78,25 @@ namespace QuanLyThuVien.Desktop.Forms
             else
             {
                 AddNav(nav, "Tổng quan", () => new DashboardControl(), "Tổng quan", firstActive: true);
+                AddCaption(nav, "DANH MỤC");
+                AddNav(nav, "Kho sách", () => new SachControl(), "Kho sách");
+                AddNav(nav, "Tác giả & Thể loại", () => new TacGiaTheLoaiControl(), "Tác giả & Thể loại");
+                AddNav(nav, "Độc giả", () => new DocGiaControl(), "Độc giả");
+                AddCaption(nav, "NGHIỆP VỤ");
+                AddNav(nav, "Mượn / Trả sách", () => new MuonTraControl(_username), "Mượn / Trả sách");
+                AddNav(nav, "Duyệt yêu cầu mượn", () => new YeuCauMuonControl(), "Duyệt yêu cầu mượn");
+                if (!isAdmin)
+                    AddNav(nav, "Yêu cầu khóa tài khoản", () => new YeuCauKhoaTaiKhoanControl(false), "Yêu cầu khóa tài khoản");
+                AddNav(nav, "Báo cáo & Thống kê", () => new BaoCaoControl(_dataPermissions), "Báo cáo & Thống kê");
                 if (isAdmin)
                 {
-                    AddCaption(nav, "BÁO CÁO");
-                    AddNav(nav, "Báo cáo & Thống kê", () => new BaoCaoControl(), "Báo cáo & Thống kê");
                     // Admin quản lý tài khoản và duyệt yêu cầu khóa tài khoản.
                     AddCaption(nav, "QUẢN TRỊ");
                     AddNav(nav, "Duyệt khóa tài khoản", () => new YeuCauKhoaTaiKhoanControl(true), "Duyệt khóa tài khoản");
                     AddNav(nav, "Nhân viên", () => new NhanVienControl(), "Nhân viên");
                     AddNav(nav, "Tài khoản", () => new TaiKhoanControl(), "Tài khoản & Phân quyền");
-                }
-                else
-                {
-                    AddCaption(nav, "DANH MỤC");
-                    AddNav(nav, "Kho sách", () => new SachControl(), "Kho sách");
-                    AddNav(nav, "Tác giả & Thể loại", () => new TacGiaTheLoaiControl(), "Tác giả & Thể loại");
-                    AddNav(nav, "Độc giả", () => new DocGiaControl(), "Độc giả");
-                    AddCaption(nav, "NGHIỆP VỤ");
-                    AddNav(nav, "Mượn / Trả sách", () => new MuonTraControl(_username), "Mượn / Trả sách");
-                    AddNav(nav, "Duyệt yêu cầu mượn", () => new YeuCauMuonControl(), "Duyệt yêu cầu mượn");
-                    AddNav(nav, "Yêu cầu khóa tài khoản", () => new YeuCauKhoaTaiKhoanControl(false), "Yêu cầu khóa tài khoản");
-                    AddNav(nav, "Báo cáo & Thống kê", () => new BaoCaoControl(), "Báo cáo & Thống kê");
+                    AddNav(nav, "Cấu hình thư viện", () => new CauHinhThuVienControl(), "Cấu hình thư viện");
+                    AddNav(nav, "Nhật ký & Sao lưu", () => new NhatKySaoLuuControl(), "Nhật ký & Sao lưu");
                 }
             }
 

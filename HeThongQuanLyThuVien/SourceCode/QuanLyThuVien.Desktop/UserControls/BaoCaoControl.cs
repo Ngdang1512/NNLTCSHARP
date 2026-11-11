@@ -2,17 +2,18 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Net;
-using System.Text;
 using System.Windows.Forms;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Desktop.Services;
 using QuanLyThuVien.Desktop.Theme;
+using QuanLyThuVien.Domain.Enums;
 
 namespace QuanLyThuVien.Desktop.UserControls;
 
 public partial class BaoCaoControl : UserControl
 {
     private readonly ThongKeApiClient _api = new();
+    private readonly bool _canExport;
     private ComboBox _reportType = null!;
     private DateTimePicker _from = null!;
     private DateTimePicker _to = null!;
@@ -22,8 +23,9 @@ public partial class BaoCaoControl : UserControl
     private Button _load = null!;
     private Button _export = null!;
 
-    public BaoCaoControl()
+    public BaoCaoControl(int dataPermissions)
     {
+        _canExport = DataPermissions.Includes(dataPermissions, DataPermissions.Export);
         InitializeComponent();
         SetupBaoCaoUI();
         Load += async (_, _) => await LoadReportDataAsync();
@@ -38,14 +40,17 @@ public partial class BaoCaoControl : UserControl
         {
             "1. Sách đang mượn và quá hạn",
             "2. Sách được mượn nhiều nhất",
-            "3. Thu tiền phạt quá hạn / hư hỏng"
+            "3. Thu tiền phạt quá hạn / hư hỏng",
+            "4. Sách mất / hư hỏng"
         }, width: 270);
         _from = Ui.DatePicker(new DateTime(today.Year, today.Month, 1), 125);
         _from.MaxDate = DateTime.Today.AddYears(10);
         _to = Ui.DatePicker(today, 125);
         _to.MaxDate = DateTime.Today.AddYears(10);
         _load = Ui.Button("Xem báo cáo", ButtonKind.Primary);
-        _export = Ui.Button("Xuất CSV");
+        _export = Ui.Button("Xuất Excel");
+        _export.Enabled = _canExport;
+        if (!_canExport) _export.Text = "Xuất Excel (chưa cấp quyền)";
         _load.Click += async (_, _) => await LoadReportDataAsync();
         _export.Click += ExportReport_Click;
         _reportType.SelectedIndexChanged += async (_, _) => await LoadReportDataAsync();
@@ -130,7 +135,7 @@ public partial class BaoCaoControl : UserControl
                     _summary.Text = $"Tổng kết: Top {rows.Count:N0}; lượt mượn là số lần đầu sách xuất hiện trong chi tiết phiếu, tổng bản là tổng số lượng xuất mượn.";
                     break;
                 }
-                default:
+                case 2:
                 {
                     var report = await _api.GetTienPhatAsync(from, to, CancellationToken.None);
                     BindRows(report.ChiTiet,
@@ -150,9 +155,27 @@ public partial class BaoCaoControl : UserControl
                     _status.Text = $"Phát sinh lọc theo {report.TruongNgayLoc}; tiền thu lọc theo ngày giao dịch ThuTienPhat. Khoản cũ có giao dịch thu trong kỳ cũng được hiển thị.";
                     break;
                 }
+                default:
+                {
+                    var rows = await _api.GetSachMatHongAsync(from, to, CancellationToken.None);
+                    BindRows(rows,
+                        (nameof(SachMatHongBaoCaoDto.MaPhieu), "Mã phiếu"),
+                        (nameof(SachMatHongBaoCaoDto.TenDocGia), "Độc giả"),
+                        (nameof(SachMatHongBaoCaoDto.MaSach), "Mã sách"),
+                        (nameof(SachMatHongBaoCaoDto.TenSach), "Tên sách"),
+                        (nameof(SachMatHongBaoCaoDto.NgayTra), "Ngày trả"),
+                        (nameof(SachMatHongBaoCaoDto.SoLuong), "Số lượng"),
+                        (nameof(SachMatHongBaoCaoDto.TinhTrangSach), "Tình trạng"),
+                        (nameof(SachMatHongBaoCaoDto.SoTienPhat), "Tiền phạt (VNĐ)"));
+                    _summary.Text = $"Tổng kết: {rows.Sum(x => x.SoLuong):N0} bản mất/hư hỏng; " +
+                        $"trong đó mất {rows.Where(x => x.TinhTrangSach == "Mất").Sum(x => x.SoLuong):N0} bản; " +
+                        $"tiền phạt {rows.Sum(x => x.SoTienPhat):N0} VNĐ.";
+                    _status.Text = $"Lọc theo ngày trả từ {from:dd/MM/yyyy} đến {to:dd/MM/yyyy}.";
+                    break;
+                }
             }
             if (_grid.Rows.Count == 0) _status.Text = "Không có dữ liệu trong khoảng thời gian đã chọn.";
-            else if (_reportType.SelectedIndex != 2) _status.Text = $"Từ {from:dd/MM/yyyy} đến {to:dd/MM/yyyy}.";
+            else if (_reportType.SelectedIndex is not (2 or 3)) _status.Text = $"Từ {from:dd/MM/yyyy} đến {to:dd/MM/yyyy}.";
         }
         catch (HttpRequestException ex)
         {
@@ -190,7 +213,7 @@ public partial class BaoCaoControl : UserControl
     private void SetLoading(bool loading)
     {
         _load.Enabled = !loading;
-        _export.Enabled = !loading;
+        _export.Enabled = !loading && _canExport;
         _reportType.Enabled = !loading;
         _from.Enabled = !loading;
         _to.Enabled = !loading;
@@ -198,32 +221,47 @@ public partial class BaoCaoControl : UserControl
 
     private void ExportReport_Click(object? sender, EventArgs e)
     {
+        if (!_canExport)
+        {
+            MessageBox.Show("Tài khoản chưa được cấp quyền xuất dữ liệu.", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
         if (_grid.Rows.Count == 0)
         {
             MessageBox.Show("Không có dữ liệu để xuất báo cáo.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        var reportName = _reportType.SelectedIndex switch { 0 => "SachDangMuon", 1 => "SachMuonNhieu", _ => "TienPhat" };
-        using var dialog = new SaveFileDialog { Filter = "CSV Excel File (*.csv)|*.csv", FileName = $"BaoCao_{reportName}_{DateTime.Now:yyyyMMdd_HHmm}.csv", AddExtension = true, DefaultExt = "csv" };
+        var reportName = _reportType.SelectedIndex switch
+        {
+            0 => "SachDangMuon",
+            1 => "SachMuonNhieu",
+            2 => "TienPhat",
+            _ => "SachMatHong"
+        };
+        using var dialog = new SaveFileDialog
+        {
+            Filter = "Excel Workbook (*.xlsx)|*.xlsx",
+            FileName = $"BaoCao_{reportName}_{DateTime.Now:yyyyMMdd_HHmm}.xlsx",
+            AddExtension = true,
+            DefaultExt = "xlsx"
+        };
         if (dialog.ShowDialog() != DialogResult.OK) return;
 
         try
         {
-            var csv = new StringBuilder();
-            csv.AppendLine(string.Join(",", _grid.Columns.Cast<DataGridViewColumn>().Select(column => EscapeCsv(column.HeaderText))));
+            var headers = _grid.Columns.Cast<DataGridViewColumn>().Select(column => column.HeaderText).ToList();
+            var rows = new List<IReadOnlyList<string>>();
             foreach (DataGridViewRow row in _grid.Rows)
             {
                 var values = new List<string>(_grid.Columns.Count);
                 foreach (DataGridViewCell cell in row.Cells)
                 {
                     var value = Convert.ToString(cell.FormattedValue, CultureInfo.CurrentCulture) ?? string.Empty;
-                    var firstNonWhitespace = value.TrimStart(' ', '\t', '\r', '\n').FirstOrDefault();
-                    if (cell.Value is string && firstNonWhitespace is '=' or '+' or '-' or '@') value = "'" + value;
-                    values.Add(EscapeCsv(value));
+                    values.Add(value);
                 }
-                csv.AppendLine(string.Join(",", values));
+                rows.Add(values);
             }
-            File.WriteAllText(dialog.FileName, csv.ToString(), new UTF8Encoding(true));
+            ExcelReportExporter.Export(dialog.FileName, headers, rows);
             MessageBox.Show($"Đã xuất báo cáo tại:\n{dialog.FileName}", "Xuất báo cáo thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (IOException ex)
@@ -236,5 +274,4 @@ public partial class BaoCaoControl : UserControl
         }
     }
 
-    private static string EscapeCsv(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
 }

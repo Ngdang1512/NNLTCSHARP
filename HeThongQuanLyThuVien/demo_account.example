@@ -1,0 +1,41 @@
+# =============================================================================
+# demo_acount.example — Tài khoản DEMO để kiểm thử Hệ thống Quản lý Thư viện
+#
+# Dùng cho database giả lập chạy local (SQL Server Docker 127.0.0.1,14333,
+# database QuanLyThuVienDB) — toàn bộ dữ liệu là dữ liệu giả.
+#
+# CẢNH BÁO: đây là mật khẩu demo cho đồ án, KHÔNG dùng cho môi trường thật.
+# File này được commit để cả nhóm dùng chung khi kiểm thử.
+# =============================================================================
+
+# ----- Tài khoản chạy local (dotnet run API + Desktop/Web) -----
+
+# ADMIN — toàn quyền (QuyenDuLieu = 31), dùng được mọi màn hình quản trị.
+# API tự tạo lần đầu khởi động, cấu hình trong User Secrets của project Api
+# (dotnet user-secrets set "Authentication:BootstrapAdmin:Password" ...)
+admin.dev      Admin_Dev_2026!Strong
+
+# THỦ THƯ — quyền dữ liệu đầy đủ, duyệt mượn/trả, báo cáo, gửi yêu cầu khóa.
+manager.dev    Manager_Dev_2026!Strong
+
+# ĐỘC GIẢ — chỉ có quyền Xem, đăng ký mượn trên Web.
+reader.dev     Reader_Dev_2026!Strong
+
+# ĐỘC GIẢ — tài khoản phụ dùng test luồng từ chối/hủy yêu cầu mượn.
+reject.reader  Reject_Dev_2026!Strong
+
+# ----- Tài khoản khi chạy bằng Docker (docker compose up -d) -----
+
+# Bootstrap admin lấy từ file .env cùng thư mục này (BOOTSTRAP_ADMIN_*).
+# Giá trị dưới đây là của máy cài đặt mẫu — máy khác có thể khác, xem .env của máy đó.
+admin          QltvDev!2026Admin
+
+# ----- Ghi chú -----
+# - Mật khẩu demo tuân thủ chính sách: >= 12 ký tự, có chữ hoa, chữ thường,
+#   số và ký tự đặc biệt.
+# - Đăng nhập sai 5 lần liên tiếp sẽ khóa tài khoản tạm thời; Admin mở khóa
+#   lại ở màn Tài khoản & Phân quyền, hoặc chờ hết thời gian khóa.
+# - Muốn đổi mật khẩu demo: đăng nhập Admin > Tài khoản & Phân quyền >
+#   Đặt lại mật khẩu (lưu ý: đặt lại xong sẽ bắt buộc đổi mật khẩu lần đầu
+#   đăng nhập tiếp theo).
+# - Kịch bản kiểm thử chi tiết: docs/HuongDanKiemThu.md

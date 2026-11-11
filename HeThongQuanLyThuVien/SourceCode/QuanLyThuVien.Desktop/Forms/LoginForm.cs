@@ -64,16 +64,16 @@ namespace QuanLyThuVien.Desktop.Forms
             }, 0, 4);
 
             // ----- Cột phải: biểu mẫu đăng nhập -----
-            txtTaiKhoan = Ui.TextBox();
+            txtTaiKhoan = LoginInput("ten_dang_nhap");
             txtTaiKhoan.MaxLength = 64;
             txtTaiKhoan.TextChanged += (_, _) => HideError();
-            txtMatKhau = Ui.TextBox();
+            txtMatKhau = LoginInput("mat_khau");
             txtMatKhau.MaxLength = 128;
             txtMatKhau.UseSystemPasswordChar = true;
             txtMatKhau.TextChanged += (_, _) => HideError();
             chkShowPassword = new CheckBox
             {
-                Text = "Hiện mật khẩu", AutoSize = true, Font = UiTheme.Font(9.5f), ForeColor = UiTheme.TextSecondary,
+                Text = "Hiện mật khẩu", AutoSize = true, Font = UiTheme.Font(10), ForeColor = UiTheme.TextSecondary,
                 Margin = new Padding(0, 0, 0, 10), Cursor = Cursors.Hand
             };
             chkShowPassword.CheckedChanged += (_, _) => txtMatKhau.UseSystemPasswordChar = !chkShowPassword.Checked;
@@ -84,7 +84,8 @@ namespace QuanLyThuVien.Desktop.Forms
             };
             btnLogin = Ui.Button("Đăng nhập", ButtonKind.Primary);
             btnLogin.AutoSize = false;
-            btnLogin.Height = 42;
+            btnLogin.Height = 48;
+            btnLogin.Font = UiTheme.Font(11.5f);
             btnLogin.Margin = new Padding(0, 4, 0, 0);
             btnLogin.Click += async (_, _) => await LoginAsync();
             AcceptButton = btnLogin;
@@ -97,6 +98,10 @@ namespace QuanLyThuVien.Desktop.Forms
             form.AddFull(intro);
             form.Add("Tên đăng nhập", txtTaiKhoan);
             form.Add("Mật khẩu", txtMatKhau);
+            // FormGrid chừa lề phải cho biểu mẫu nhiều cột. Form đăng nhập chỉ có
+            // một cột nên bỏ lề này để hai ô nhập và nút thẳng cùng một mép phải.
+            txtTaiKhoan.Margin = new Padding(0, 0, 0, 14);
+            txtMatKhau.Margin = new Padding(0, 0, 0, 14);
             form.AddFull(chkShowPassword);
             form.AddFull(lblError);
             form.AddFull(btnLogin);
@@ -109,6 +114,26 @@ namespace QuanLyThuVien.Desktop.Forms
             Controls.Add(brand);
             Ui.ApplyDpi(this);
             Shown += (_, _) => txtTaiKhoan.Focus();
+        }
+
+        /// <summary>
+        /// Ô nhập dùng riêng cho màn đăng nhập: cao 44px, chữ 12pt, có thể có chữ gợi ý mờ.
+        /// </summary>
+        /// <remarks>
+        /// TextBox một dòng phải đặt <c>AutoSize = false</c> mới cao được 44px (mặc định nó
+        /// tự khoá chiều cao theo font). FormGrid sẽ khoá chiều cao dòng chứa ô nhập theo
+        /// Height + lề dọc, vì TableLayoutPanel không tự giãn dòng AutoSize theo Height
+        /// đã ép của TextBox một dòng.
+        /// </remarks>
+        private static TextBox LoginInput(string? placeholder = null)
+        {
+            var box = new TextBox
+            {
+                Font = UiTheme.Font(11.5f), ForeColor = UiTheme.Text, BackColor = UiTheme.Surface,
+                BorderStyle = BorderStyle.FixedSingle, PlaceholderText = placeholder ?? string.Empty,
+                AutoSize = false, Height = 44, MinimumSize = new Size(0, 44)
+            };
+            return box;
         }
 
         private void ShowError(string message)
@@ -138,6 +163,23 @@ namespace QuanLyThuVien.Desktop.Forms
             try
             {
                 var session = await _authApi.LoginAsync(new LoginRequestDto { TenDangNhap = userName, MatKhau = password }, CancellationToken.None);
+                if (session.User.BatBuocDoiMatKhau)
+                {
+                    Cursor = Cursors.Default;
+                    var changed = await ChangeTemporaryPasswordAsync(password);
+                    txtMatKhau.Clear();
+                    if (changed)
+                    {
+                        MessageBox.Show("Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.", "Đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        HideError();
+                    }
+                    else
+                    {
+                        ShowError("Bạn cần đổi mật khẩu tạm trước khi sử dụng hệ thống.");
+                    }
+                    txtMatKhau.Focus();
+                    return;
+                }
                 txtMatKhau.Clear();
                 HideError();
                 _returningToLogin = false;
@@ -153,6 +195,77 @@ namespace QuanLyThuVien.Desktop.Forms
                 txtMatKhau.Focus();
             }
             finally { btnLogin.Enabled = true; Cursor = Cursors.Default; }
+        }
+
+        private async Task<bool> ChangeTemporaryPasswordAsync(string currentPassword)
+        {
+            while (true)
+            {
+                using var dialog = new Form
+                {
+                    Text = "Đổi mật khẩu lần đầu",
+                    ClientSize = new Size(430, 250),
+                    StartPosition = FormStartPosition.CenterParent,
+                    FormBorderStyle = FormBorderStyle.FixedDialog,
+                    MaximizeBox = false,
+                    MinimizeBox = false,
+                    BackColor = UiTheme.Surface,
+                    Font = UiTheme.Body
+                };
+                var newPassword = LoginInput();
+                newPassword.UseSystemPasswordChar = true;
+                newPassword.MaxLength = 128;
+                var confirmation = LoginInput();
+                confirmation.UseSystemPasswordChar = true;
+                confirmation.MaxLength = 128;
+
+                var accept = Ui.Button("Đổi mật khẩu", ButtonKind.Primary);
+                accept.DialogResult = DialogResult.OK;
+                var cancel = Ui.Button("Hủy");
+                cancel.DialogResult = DialogResult.Cancel;
+                var fields = new FormGrid(1);
+                fields.AddFull(Ui.Hint("Đây là mật khẩu tạm. Hãy đặt mật khẩu mới có ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt."));
+                fields.Add("Mật khẩu mới", newPassword);
+                fields.Add("Nhập lại mật khẩu mới", confirmation);
+                fields.AddFull(Ui.ButtonBar(accept, cancel));
+                var container = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24), BackColor = UiTheme.Surface };
+                container.Controls.Add(fields);
+                dialog.Controls.Add(container);
+                dialog.AcceptButton = accept;
+                dialog.CancelButton = cancel;
+                Ui.ApplyDpi(dialog);
+
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    try { await _authApi.LogoutAsync(CancellationToken.None); }
+                    catch { ApiSession.ClearAccessToken(); }
+                    return false;
+                }
+                if (newPassword.Text != confirmation.Text)
+                {
+                    MessageBox.Show("Hai lần nhập mật khẩu mới chưa khớp.", "Đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    continue;
+                }
+                if (!PasswordPolicy.IsStrong(newPassword.Text))
+                {
+                    MessageBox.Show(PasswordPolicy.Message, "Đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    continue;
+                }
+
+                try
+                {
+                    await _authApi.ChangePasswordAsync(new ChangePasswordRequestDto
+                    {
+                        MatKhauHienTai = currentPassword,
+                        MatKhauMoi = newPassword.Text
+                    }, CancellationToken.None);
+                    return true;
+                }
+                catch (Exception exception)
+                {
+                    MessageBox.Show(exception.Message, "Không thể đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         private void ReturnToLogin()

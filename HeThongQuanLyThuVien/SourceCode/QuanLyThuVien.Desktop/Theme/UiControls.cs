@@ -175,6 +175,12 @@ internal sealed class FormGrid : TableLayoutPanel
         SetColumnSpan(caption, span);
         Controls.Add(input, _cursor, _lineBase + 1);
         SetColumnSpan(input, span);
+        // TableLayoutPanel tính dòng AutoSize theo GetPreferredSize: TextBox một dòng luôn
+        // báo chiều cao theo font dù đã ép Height khi AutoSize = false, khiến ô nhập cao
+        // tràn đè lên nhãn/ô ở dòng dưới. Với control không tự co, khoá chiều cao dòng
+        // theo Height + lề dọc để control nằm gọn trong dòng của nó.
+        if (!input.AutoSize)
+            RowStyles[_lineBase + 1] = new RowStyle(SizeType.Absolute, input.Height + input.Margin.Vertical);
         _cursor += span;
         return input;
     }

@@ -195,7 +195,7 @@ public sealed class YeuCauMuonControl : UserControl
             $"Duyệt yêu cầu {request.SoYeuCau}?\n\n" +
             $"Độc giả: {request.TenDocGia}\nSách: {request.TenSach}\nSố lượng: {request.SoLuong}\n" +
             (string.IsNullOrWhiteSpace(request.GhiChu) ? string.Empty : $"Ghi chú: {request.GhiChu}\n") +
-            $"\nHệ thống sẽ tạo phiếu mượn {YeuCauMuonService.SoNgayMuon} ngày và trừ số bản còn lại trong kho.",
+            "\nHệ thống sẽ tạo phiếu theo thời hạn đang cấu hình và trừ số bản còn lại trong kho.",
             "Xác nhận duyệt yêu cầu mượn", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (confirm != DialogResult.Yes) return;
 

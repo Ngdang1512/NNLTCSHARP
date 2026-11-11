@@ -53,6 +53,16 @@ public sealed class GiaHanMuonPolicyTests
     }
 
     [Fact]
+    public void KiemTra_DungGioiHanTuCauHinh()
+    {
+        var error = GiaHanMuonPolicy.KiemTra(
+            soLuongConMuon: 1, hanTra: HomNay.AddDays(7), soLanGiaHan: 4,
+            conNo: 0, homNay: HomNay, soLanToiDa: 4);
+
+        Assert.Contains("đủ 4 lần", error);
+    }
+
+    [Fact]
     public void KiemTra_ConNoTienPhat_KhongChoGiaHan()
     {
         var error = GiaHanMuonPolicy.KiemTra(
