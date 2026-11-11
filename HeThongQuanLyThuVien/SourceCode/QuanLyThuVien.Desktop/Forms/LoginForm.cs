@@ -65,9 +65,11 @@ namespace QuanLyThuVien.Desktop.Forms
 
             // ----- Cột phải: biểu mẫu đăng nhập -----
             txtTaiKhoan = Ui.TextBox();
+            ConfigureLoginInput(txtTaiKhoan);
             txtTaiKhoan.MaxLength = 64;
             txtTaiKhoan.TextChanged += (_, _) => HideError();
             txtMatKhau = Ui.TextBox();
+            ConfigureLoginInput(txtMatKhau);
             txtMatKhau.MaxLength = 128;
             txtMatKhau.UseSystemPasswordChar = true;
             txtMatKhau.TextChanged += (_, _) => HideError();
@@ -97,6 +99,10 @@ namespace QuanLyThuVien.Desktop.Forms
             form.AddFull(intro);
             form.Add("Tên đăng nhập", txtTaiKhoan);
             form.Add("Mật khẩu", txtMatKhau);
+            // FormGrid chừa lề phải cho biểu mẫu nhiều cột. Form đăng nhập chỉ có
+            // một cột nên bỏ lề này để hai ô nhập và nút thẳng cùng một mép phải.
+            txtTaiKhoan.Margin = new Padding(0, 0, 0, 14);
+            txtMatKhau.Margin = new Padding(0, 0, 0, 14);
             form.AddFull(chkShowPassword);
             form.AddFull(lblError);
             form.AddFull(btnLogin);
@@ -109,6 +115,13 @@ namespace QuanLyThuVien.Desktop.Forms
             Controls.Add(brand);
             Ui.ApplyDpi(this);
             Shown += (_, _) => txtTaiKhoan.Focus();
+        }
+
+        private static void ConfigureLoginInput(TextBox input)
+        {
+            input.AutoSize = false;
+            input.Height = 38;
+            input.MinimumSize = new Size(0, 38);
         }
 
         private void ShowError(string message)
