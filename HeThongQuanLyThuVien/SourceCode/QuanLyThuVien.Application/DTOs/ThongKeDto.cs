@@ -62,6 +62,18 @@ public sealed class SachMuonNhieuDto
     public int TongSoBanMuon { get; init; }
 }
 
+public sealed class SachMatHongBaoCaoDto
+{
+    public int MaPhieu { get; init; }
+    public string TenDocGia { get; init; } = string.Empty;
+    public int MaSach { get; init; }
+    public string TenSach { get; init; } = string.Empty;
+    public DateTime NgayTra { get; init; }
+    public int SoLuong { get; init; }
+    public string TinhTrangSach { get; init; } = string.Empty;
+    public decimal SoTienPhat { get; init; }
+}
+
 public sealed class TienPhatBaoCaoDongDto
 {
     public int MaLanTra { get; init; }

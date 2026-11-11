@@ -28,6 +28,9 @@ internal sealed class ThongKeApiClient
     public Task<TienPhatBaoCaoDto> GetTienPhatAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
         GetAsync<TienPhatBaoCaoDto>($"api/baocao/tien-phat?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}", ct);
 
+    public Task<IReadOnlyList<SachMatHongBaoCaoDto>> GetSachMatHongAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
+        GetListAsync<SachMatHongBaoCaoDto>("api/baocao/sach-mat-hong", from, to, null, ct);
+
     private static async Task<IReadOnlyList<T>> GetListAsync<T>(string path, DateOnly from, DateOnly to, int? top, CancellationToken ct)
     {
         var query = $"?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}" + (top.HasValue ? $"&top={top.Value}" : string.Empty);

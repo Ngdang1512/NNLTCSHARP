@@ -37,4 +37,12 @@ public sealed class BaoCaoController(IThongKeService service) : ControllerBase
         try { return Ok(await service.GetTienPhatAsync(from, to, ct)); }
         catch (ReportRequestException ex) { return BadRequest(new ProblemDetails { Title = ex.Message, Status = 400 }); }
     }
+
+    [HttpGet("sach-mat-hong")]
+    public async Task<ActionResult<IReadOnlyList<SachMatHongBaoCaoDto>>> SachMatHong(
+        [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken ct)
+    {
+        try { return Ok(await service.GetSachMatHongAsync(from, to, ct)); }
+        catch (ReportRequestException ex) { return BadRequest(new ProblemDetails { Title = ex.Message, Status = 400 }); }
+    }
 }
