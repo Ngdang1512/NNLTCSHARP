@@ -67,7 +67,27 @@ public sealed class MuonTraRepository(LibraryDbContext db) : IMuonTraRepository
         var reader = await db.DocGia.FirstOrDefaultAsync(x => x.MaDocGia == request.MaDocGia, ct)
             ?? throw new BorrowingRuleException("Không tìm thấy độc giả.");
         if (reader.TrangThai != "Hoạt động") throw new BorrowingRuleException("Độc giả không ở trạng thái hoạt động.");
+        var configuration = await GetConfigurationEntityAsync(ct);
         if (request.NgayMuon.Date > DateTime.Today) throw new BorrowingRuleException("Ngày mượn không được ở tương lai.");
+        if (reader.NgayDangKy.Date.AddMonths(configuration.ThoiHanTheThang) < request.NgayMuon.Date)
+            throw new BorrowingRuleException("Thẻ độc giả đã hết hạn. Vui lòng gia hạn thẻ trước khi mượn sách.");
+        var maximumDueDate = request.NgayMuon.Date.AddDays(configuration.SoNgayMuon);
+        if (request.HanTra.Date > maximumDueDate)
+            throw new BorrowingRuleException($"Thời hạn mượn tối đa là {configuration.SoNgayMuon} ngày (đến {maximumDueDate:dd/MM/yyyy}).");
+        var currentlyBorrowed = await db.ChiTietPhieuMuon
+            .Where(x => x.PhieuMuon.MaDocGia == request.MaDocGia && x.SoLuongDaXuLy < x.SoLuongMuon)
+            .SumAsync(x => x.SoLuongMuon - x.SoLuongDaXuLy, ct);
+        var requestedQuantity = request.ChiTiet.Sum(x => x.SoLuong);
+        if (currentlyBorrowed + requestedQuantity > configuration.SoSachMuonToiDa)
+            throw new BorrowingRuleException(
+                $"Độc giả chỉ được mượn tối đa {configuration.SoSachMuonToiDa} cuốn; hiện đang giữ {currentlyBorrowed} cuốn.");
+        var overdueThreshold = DateTime.Today.AddDays(-configuration.SoNgayQuaHanKhoaThe);
+        var hasSevereOverdue = await db.PhieuMuon.AnyAsync(x => x.MaDocGia == request.MaDocGia
+            && x.HanTra <= overdueThreshold
+            && x.ChiTiets.Any(detail => detail.SoLuongDaXuLy < detail.SoLuongMuon), ct);
+        if (hasSevereOverdue)
+            throw new BorrowingRuleException(
+                $"Độc giả có phiếu quá hạn từ {configuration.SoNgayQuaHanKhoaThe} ngày và đang bị tạm ngừng mượn.");
         var loan = new PhieuMuon { MaDocGia = request.MaDocGia, NguoiLap = request.NguoiLap?.Trim(), NgayMuon = request.NgayMuon.Date, HanTra = request.HanTra.Date, IdempotencyKey = request.IdempotencyKey };
         foreach (var line in request.ChiTiet)
         {
@@ -92,10 +112,12 @@ public sealed class MuonTraRepository(LibraryDbContext db) : IMuonTraRepository
 
         var outstanding = loan.ChiTiets.Sum(x => x.SoLuongMuon - x.SoLuongDaXuLy);
         var conNo = GiaHanMuonPolicy.TinhConNo(loan.ChiTiets.SelectMany(x => x.LichSuTra));
-        var error = GiaHanMuonPolicy.KiemTra(outstanding, loan.HanTra, loan.SoLanGiaHan, conNo, DateTime.Today);
+        var configuration = await GetConfigurationEntityAsync(ct);
+        var error = GiaHanMuonPolicy.KiemTra(outstanding, loan.HanTra, loan.SoLanGiaHan, conNo, DateTime.Today,
+            configuration.SoLanGiaHanToiDa);
         if (error is not null) throw new BorrowingRuleException(error);
 
-        loan.HanTra = loan.HanTra.AddDays(GiaHanMuonPolicy.SoNgayMoiLan);
+        loan.HanTra = loan.HanTra.AddDays(configuration.SoNgayMoiLanGiaHan);
         loan.SoLanGiaHan += 1;
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
@@ -212,6 +234,64 @@ public sealed class MuonTraRepository(LibraryDbContext db) : IMuonTraRepository
         await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
         return new() { MucPhatMoiNgay = row.MucPhatMoiNgay, CapNhatLuc = row.CapNhatLuc };
     }
+
+    public async Task<CauHinhThuVienDto> GetCauHinhThuVienAsync(CancellationToken ct) =>
+        ToConfigurationDto(await GetConfigurationEntityAsync(ct));
+
+    public async Task<CauHinhThuVienDto> SetCauHinhThuVienAsync(CapNhatCauHinhThuVienDto request, CancellationToken ct)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        var row = await db.CauHinhTienPhat.FirstOrDefaultAsync(x => x.Id == 1, ct);
+        if (row is null)
+        {
+            row = new CauHinhTienPhat { Id = 1 };
+            db.CauHinhTienPhat.Add(row);
+        }
+        row.MucPhatMoiNgay = request.MucPhatMoiNgay;
+        row.SoSachMuonToiDa = request.SoSachMuonToiDa;
+        row.SoNgayMuon = request.SoNgayMuon;
+        row.SoLanGiaHanToiDa = request.SoLanGiaHanToiDa;
+        row.SoNgayMoiLanGiaHan = request.SoNgayMoiLanGiaHan;
+        row.SoNgayQuaHanKhoaThe = request.SoNgayQuaHanKhoaThe;
+        row.ThoiHanTheThang = request.ThoiHanTheThang;
+        row.CapNhatLuc = DateTime.Now;
+
+        var pending = await db.ChiTietTraSach.Where(x => x.SoTienPhatPhaiThu == null && x.SoNgayTre > 0).ToListAsync(ct);
+        foreach (var item in pending)
+        {
+            item.MucPhatMoiNgayApDung = request.MucPhatMoiNgay;
+            item.SoTienPhatPhaiThu = item.SoNgayTre * item.SoLuongXuLy * request.MucPhatMoiNgay;
+        }
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return ToConfigurationDto(row);
+    }
+
+    private async Task<CauHinhTienPhat> GetConfigurationEntityAsync(CancellationToken ct) =>
+        await db.CauHinhTienPhat.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, ct)
+        ?? new CauHinhTienPhat
+        {
+            Id = 1,
+            MucPhatMoiNgay = 1000,
+            SoSachMuonToiDa = 5,
+            SoNgayMuon = 14,
+            SoLanGiaHanToiDa = 2,
+            SoNgayMoiLanGiaHan = 7,
+            SoNgayQuaHanKhoaThe = 30,
+            ThoiHanTheThang = 12
+        };
+
+    private static CauHinhThuVienDto ToConfigurationDto(CauHinhTienPhat row) => new()
+    {
+        MucPhatMoiNgay = row.MucPhatMoiNgay,
+        SoSachMuonToiDa = row.SoSachMuonToiDa,
+        SoNgayMuon = row.SoNgayMuon,
+        SoLanGiaHanToiDa = row.SoLanGiaHanToiDa,
+        SoNgayMoiLanGiaHan = row.SoNgayMoiLanGiaHan,
+        SoNgayQuaHanKhoaThe = row.SoNgayQuaHanKhoaThe,
+        ThoiHanTheThang = row.ThoiHanTheThang,
+        CapNhatLuc = row.CapNhatLuc == default ? null : row.CapNhatLuc
+    };
 
     private static LanTraSachDto ToReturnDto(ChiTietTraSach x) => new() { MaLanTra = x.MaLanTra, SoLuongXuLy = x.SoLuongXuLy,
         NgayTra = x.NgayTra, TinhTrangSach = x.TinhTrangSach, SoNgayTre = x.SoNgayTre, MucPhatMoiNgayApDung = x.MucPhatMoiNgayApDung,

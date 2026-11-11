@@ -21,4 +21,6 @@ public interface IMuonTraService
     Task<KhoanThuTienPhatDto> ThuTienPhatAsync(int maPhieu, ThuTienPhatDto request, CancellationToken cancellationToken);
     Task<CauHinhTienPhatDto> GetCauHinhTienPhatAsync(CancellationToken cancellationToken);
     Task<CauHinhTienPhatDto> SetCauHinhTienPhatAsync(decimal mucPhatMoiNgay, CancellationToken cancellationToken);
+    Task<CauHinhThuVienDto> GetCauHinhThuVienAsync(CancellationToken cancellationToken);
+    Task<CauHinhThuVienDto> SetCauHinhThuVienAsync(CapNhatCauHinhThuVienDto request, CancellationToken cancellationToken);
 }

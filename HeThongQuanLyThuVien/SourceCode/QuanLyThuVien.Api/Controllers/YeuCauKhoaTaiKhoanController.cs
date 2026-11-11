@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using QuanLyThuVien.Api.Authorization;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
 using QuanLyThuVien.Application.Services;
@@ -16,6 +17,7 @@ namespace QuanLyThuVien.Api.Controllers;
 [ApiController]
 [Route("api/yeucau-khoa")]
 [Authorize(Roles = AccountRoles.Staff)]
+[EnforceDataPermissions]
 public sealed class YeuCauKhoaTaiKhoanController(IYeuCauKhoaTaiKhoanService service) : ControllerBase
 {
     private bool IsAdmin => User.IsInRole(AccountRoles.Admin);
@@ -67,6 +69,7 @@ public sealed class YeuCauKhoaTaiKhoanController(IYeuCauKhoaTaiKhoanService serv
 
     [HttpPost("{id:int}/huy")]
     [Authorize(Roles = AccountRoles.Librarian)]
+    [RequireDataPermission(DataPermissions.Update)]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
     {
         if (!TryGetEmployeeId(out var employeeId)) return Forbid();

@@ -8,5 +8,6 @@ public interface IThongKeService
     Task<IReadOnlyList<DashboardHoatDongDto>> GetDashboardHoatDongAsync(CancellationToken ct);
     Task<IReadOnlyList<SachDangMuonBaoCaoDto>> GetSachDangMuonAsync(DateOnly? from, DateOnly? to, CancellationToken ct);
     Task<IReadOnlyList<SachMuonNhieuDto>> GetSachMuonNhieuAsync(DateOnly? from, DateOnly? to, int top, CancellationToken ct);
+    Task<IReadOnlyList<SachMatHongBaoCaoDto>> GetSachMatHongAsync(DateOnly? from, DateOnly? to, CancellationToken ct);
     Task<TienPhatBaoCaoDto> GetTienPhatAsync(DateOnly? from, DateOnly? to, CancellationToken ct);
 }

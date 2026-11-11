@@ -86,7 +86,9 @@ public sealed class AuthService(ITaiKhoanRepository repository, IPasswordHashing
             session.Account.TenHienThi,
             session.Account.VaiTro,
             session.Account.MaNhanVien,
-            session.Account.MaDocGia);
+            session.Account.MaDocGia,
+            session.Account.QuyenDuLieu,
+            session.Account.BatBuocDoiMatKhau);
     }
 
     public Task LogoutAsync(int accountId, Guid sessionId, CancellationToken ct) =>
@@ -103,6 +105,7 @@ public sealed class AuthService(ITaiKhoanRepository repository, IPasswordHashing
             throw new PasswordPolicyException("Mật khẩu mới phải khác mật khẩu hiện tại.");
 
         account.MatKhauHash = passwordHasher.Hash(account, request.MatKhauMoi);
+        account.BatBuocDoiMatKhau = false;
         account.CapNhatLucUtc = DateTime.UtcNow;
         account.SoLanDangNhapThatBai = 0;
         account.KhoaDenUtc = null;
@@ -116,7 +119,9 @@ public sealed class AuthService(ITaiKhoanRepository repository, IPasswordHashing
         TenHienThi = account.TenHienThi,
         VaiTro = account.VaiTro,
         MaNhanVien = account.MaNhanVien,
-        MaDocGia = account.MaDocGia
+        MaDocGia = account.MaDocGia,
+        QuyenDuLieu = account.QuyenDuLieu,
+        BatBuocDoiMatKhau = account.BatBuocDoiMatKhau
     };
 
     public static string NormalizeUserName(string userName) => userName.Trim().ToUpperInvariant();

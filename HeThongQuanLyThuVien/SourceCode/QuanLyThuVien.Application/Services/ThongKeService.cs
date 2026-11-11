@@ -34,6 +34,13 @@ public sealed class ThongKeService(IThongKeRepository repository) : IThongKeServ
         return repository.GetTienPhatAsync(range.FromDate, range.ToDate, range.From, range.ToExclusive, ct);
     }
 
+    public Task<IReadOnlyList<SachMatHongBaoCaoDto>> GetSachMatHongAsync(
+        DateOnly? from, DateOnly? to, CancellationToken ct)
+    {
+        var range = ResolveRange(from, to);
+        return repository.GetSachMatHongAsync(range.From, range.ToExclusive, ct);
+    }
+
     private static (DateTime From, DateTime ToExclusive, DateOnly FromDate, DateOnly ToDate) ResolveRange(DateOnly? from, DateOnly? to)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);

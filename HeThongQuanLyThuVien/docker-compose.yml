@@ -85,6 +85,8 @@ services:
       Authentication__BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
     ports:
       - "127.0.0.1:5058:8080"
+    volumes:
+      - qltv_audit_data:/app/App_Data
     restart: unless-stopped
 
   web:
@@ -106,3 +108,4 @@ services:
 
 volumes:
   qltv_sql_data:
+  qltv_audit_data:

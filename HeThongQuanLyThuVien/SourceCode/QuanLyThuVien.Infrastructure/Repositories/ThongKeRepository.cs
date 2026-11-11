@@ -191,4 +191,27 @@ public sealed class ThongKeRepository(LibraryDbContext db) : IThongKeRepository
             ChiTiet = details
         };
     }
+
+    public async Task<IReadOnlyList<SachMatHongBaoCaoDto>> GetSachMatHongAsync(
+        DateTime from, DateTime toExclusive, CancellationToken ct) =>
+        await db.ChiTietTraSach.AsNoTracking()
+            .Where(x => x.NgayTra >= from && x.NgayTra < toExclusive &&
+                (x.TinhTrangSach == "Rách hoặc bẩn nhẹ" ||
+                 x.TinhTrangSach == "Hỏng nặng" ||
+                 x.TinhTrangSach == "Mất"))
+            .OrderByDescending(x => x.NgayTra)
+            .ThenBy(x => x.MaLanTra)
+            .Select(x => new SachMatHongBaoCaoDto
+            {
+                MaPhieu = x.ChiTiet.MaPhieu,
+                TenDocGia = x.ChiTiet.PhieuMuon.DocGia.HoTen,
+                MaSach = x.ChiTiet.MaSach,
+                TenSach = x.ChiTiet.Sach.TenSach,
+                NgayTra = x.NgayTra,
+                SoLuong = x.SoLuongXuLy,
+                TinhTrangSach = x.TinhTrangSach,
+                SoTienPhat = x.SoTienPhatPhaiThu ?? 0m
+            })
+            .Take(5000)
+            .ToListAsync(ct);
 }

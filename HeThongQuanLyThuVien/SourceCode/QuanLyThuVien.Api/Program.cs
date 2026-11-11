@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuanLyThuVien.Api.Authentication;
+using QuanLyThuVien.Api.Middleware;
 using QuanLyThuVien.Api.Services;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
@@ -51,6 +52,8 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .Build();
 });
+builder.Services.AddSingleton<AuditTrailService>();
+builder.Services.AddSingleton<BackupStorageService>();
 
 // Database is optional so the API can still start and serve its ping endpoint
 // while the local SQL Server or connection string is unavailable.
@@ -69,6 +72,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IThongKeService, ThongKeService>();
     builder.Services.AddScoped<IAuthService, AuthService>();
     builder.Services.AddScoped<IAccountService, AccountService>();
+    builder.Services.AddScoped<DatabaseRestoreService>();
     builder.Services.AddSingleton<IPasswordHasher<TaiKhoan>, PasswordHasher<TaiKhoan>>();
     builder.Services.AddSingleton<IPasswordHashingService, IdentityPasswordHashingService>();
 }
@@ -76,12 +80,18 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 var app = builder.Build();
 
 if (!string.IsNullOrWhiteSpace(connectionString))
+{
+    await DatabaseSchemaInitializer.InitializeAsync(app.Services);
     await BootstrapAdminInitializer.InitializeAsync(app.Services, app.Configuration);
+}
 
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<MustChangePasswordMiddleware>();
+app.UseMiddleware<DataPermissionMiddleware>();
 app.UseAuthorization();
+app.UseMiddleware<AuditTrailMiddleware>();
 
 if (string.IsNullOrWhiteSpace(connectionString))
 {

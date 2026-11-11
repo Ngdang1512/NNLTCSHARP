@@ -10,7 +10,9 @@ public partial class MuonTraControl
     {
         try
         {
-            _mucPhatMoiNgay = (await _api.GetRateAsync(CancellationToken.None)).MucPhatMoiNgay;
+            _configuration = await _api.GetLibraryConfigurationAsync(CancellationToken.None);
+            _mucPhatMoiNgay = _configuration.MucPhatMoiNgay;
+            ApplyConfiguredDueDate();
             var readers = await _api.GetReadersAsync(CancellationToken.None);
             cboDocGia.DisplayMember = nameof(DocGiaDto.HoTen); cboDocGia.ValueMember = nameof(DocGiaDto.MaDocGia); cboDocGia.DataSource = readers;
             await LoadBooksAsync(); await LoadLoansAsync();
