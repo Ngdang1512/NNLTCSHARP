@@ -484,4 +484,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+# Runtime audit log (contains user activity and IP addresses)
+HeThongQuanLyThuVien/SourceCode/QuanLyThuVien.Api/App_Data/
+
 # Công cụ dev trên macOS: xem HeThongQuanLyThuVien/scripts/dev/.gitignore

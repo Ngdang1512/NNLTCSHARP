@@ -85,6 +85,7 @@ namespace QuanLyThuVien.Desktop.Forms
                     AddNav(nav, "Duyệt khóa tài khoản", () => new YeuCauKhoaTaiKhoanControl(true), "Duyệt khóa tài khoản");
                     AddNav(nav, "Nhân viên", () => new NhanVienControl(), "Nhân viên");
                     AddNav(nav, "Tài khoản", () => new TaiKhoanControl(), "Tài khoản & Phân quyền");
+                    AddNav(nav, "Nhật ký & Sao lưu", () => new NhatKySaoLuuControl(), "Nhật ký & Sao lưu");
                 }
                 else
                 {

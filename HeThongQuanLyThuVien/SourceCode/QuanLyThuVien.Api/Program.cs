@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuanLyThuVien.Api.Authentication;
+using QuanLyThuVien.Api.Middleware;
 using QuanLyThuVien.Api.Services;
 using QuanLyThuVien.Application.DTOs;
 using QuanLyThuVien.Application.Interfaces;
@@ -51,6 +52,7 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .Build();
 });
+builder.Services.AddSingleton<AuditTrailService>();
 
 // Database is optional so the API can still start and serve its ping endpoint
 // while the local SQL Server or connection string is unavailable.
@@ -82,6 +84,7 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<AuditTrailMiddleware>();
 
 if (string.IsNullOrWhiteSpace(connectionString))
 {
