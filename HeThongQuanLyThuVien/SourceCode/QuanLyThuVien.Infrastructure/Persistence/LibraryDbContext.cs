@@ -144,6 +144,7 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
             entity.Property(account => account.TenHienThi).HasMaxLength(200).IsRequired();
             entity.Property(account => account.VaiTro).HasMaxLength(20).IsRequired();
             entity.Property(account => account.TrangThai).HasMaxLength(20).HasDefaultValue("Hoạt động").IsRequired();
+            entity.Property(account => account.BatBuocDoiMatKhau).HasDefaultValue(false);
             entity.Property(account => account.SoLanDangNhapThatBai).HasDefaultValue(0);
             entity.Property(account => account.NgayTaoUtc).HasColumnType("datetime2").HasDefaultValueSql("SYSUTCDATETIME()");
             entity.Property(account => account.CapNhatLucUtc).HasColumnType("datetime2");

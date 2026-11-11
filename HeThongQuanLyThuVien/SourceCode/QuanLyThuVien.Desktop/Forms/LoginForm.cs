@@ -151,6 +151,23 @@ namespace QuanLyThuVien.Desktop.Forms
             try
             {
                 var session = await _authApi.LoginAsync(new LoginRequestDto { TenDangNhap = userName, MatKhau = password }, CancellationToken.None);
+                if (session.User.BatBuocDoiMatKhau)
+                {
+                    Cursor = Cursors.Default;
+                    var changed = await ChangeTemporaryPasswordAsync(password);
+                    txtMatKhau.Clear();
+                    if (changed)
+                    {
+                        MessageBox.Show("Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.", "Đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        HideError();
+                    }
+                    else
+                    {
+                        ShowError("Bạn cần đổi mật khẩu tạm trước khi sử dụng hệ thống.");
+                    }
+                    txtMatKhau.Focus();
+                    return;
+                }
                 txtMatKhau.Clear();
                 HideError();
                 _returningToLogin = false;
@@ -166,6 +183,79 @@ namespace QuanLyThuVien.Desktop.Forms
                 txtMatKhau.Focus();
             }
             finally { btnLogin.Enabled = true; Cursor = Cursors.Default; }
+        }
+
+        private async Task<bool> ChangeTemporaryPasswordAsync(string currentPassword)
+        {
+            while (true)
+            {
+                using var dialog = new Form
+                {
+                    Text = "Đổi mật khẩu lần đầu",
+                    ClientSize = new Size(430, 250),
+                    StartPosition = FormStartPosition.CenterParent,
+                    FormBorderStyle = FormBorderStyle.FixedDialog,
+                    MaximizeBox = false,
+                    MinimizeBox = false,
+                    BackColor = UiTheme.Surface,
+                    Font = UiTheme.Body
+                };
+                var newPassword = Ui.TextBox();
+                newPassword.UseSystemPasswordChar = true;
+                newPassword.MaxLength = 128;
+                ConfigureLoginInput(newPassword);
+                var confirmation = Ui.TextBox();
+                confirmation.UseSystemPasswordChar = true;
+                confirmation.MaxLength = 128;
+                ConfigureLoginInput(confirmation);
+
+                var accept = Ui.Button("Đổi mật khẩu", ButtonKind.Primary);
+                accept.DialogResult = DialogResult.OK;
+                var cancel = Ui.Button("Hủy");
+                cancel.DialogResult = DialogResult.Cancel;
+                var fields = new FormGrid(1);
+                fields.AddFull(Ui.Hint("Đây là mật khẩu tạm. Hãy đặt mật khẩu mới có ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt."));
+                fields.Add("Mật khẩu mới", newPassword);
+                fields.Add("Nhập lại mật khẩu mới", confirmation);
+                fields.AddFull(Ui.ButtonBar(accept, cancel));
+                var container = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24), BackColor = UiTheme.Surface };
+                container.Controls.Add(fields);
+                dialog.Controls.Add(container);
+                dialog.AcceptButton = accept;
+                dialog.CancelButton = cancel;
+                Ui.ApplyDpi(dialog);
+
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    try { await _authApi.LogoutAsync(CancellationToken.None); }
+                    catch { ApiSession.ClearAccessToken(); }
+                    return false;
+                }
+                if (newPassword.Text != confirmation.Text)
+                {
+                    MessageBox.Show("Hai lần nhập mật khẩu mới chưa khớp.", "Đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    continue;
+                }
+                if (!PasswordPolicy.IsStrong(newPassword.Text))
+                {
+                    MessageBox.Show(PasswordPolicy.Message, "Đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    continue;
+                }
+
+                try
+                {
+                    await _authApi.ChangePasswordAsync(new ChangePasswordRequestDto
+                    {
+                        MatKhauHienTai = currentPassword,
+                        MatKhauMoi = newPassword.Text
+                    }, CancellationToken.None);
+                    return true;
+                }
+                catch (Exception exception)
+                {
+                    MessageBox.Show(exception.Message, "Không thể đổi mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
         }
 
         private void ReturnToLogin()

@@ -9,7 +9,8 @@ public sealed record AuthenticatedPrincipal(
     string DisplayName,
     string Role,
     int? EmployeeId,
-    int? ReaderId);
+    int? ReaderId,
+    bool MustChangePassword);
 
 public interface IAuthService
 {

@@ -13,6 +13,7 @@ public sealed class TaiKhoan
     public string TrangThai { get; set; } = "Hoạt động";
     public int? MaNhanVien { get; set; }
     public int? MaDocGia { get; set; }
+    public bool BatBuocDoiMatKhau { get; set; }
     public int SoLanDangNhapThatBai { get; set; }
     public DateTime? KhoaDenUtc { get; set; }
     public DateTime NgayTaoUtc { get; set; }

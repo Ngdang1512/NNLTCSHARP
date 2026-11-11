@@ -78,11 +78,15 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 var app = builder.Build();
 
 if (!string.IsNullOrWhiteSpace(connectionString))
+{
+    await DatabaseSchemaInitializer.InitializeAsync(app.Services);
     await BootstrapAdminInitializer.InitializeAsync(app.Services, app.Configuration);
+}
 
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<MustChangePasswordMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<AuditTrailMiddleware>();
 

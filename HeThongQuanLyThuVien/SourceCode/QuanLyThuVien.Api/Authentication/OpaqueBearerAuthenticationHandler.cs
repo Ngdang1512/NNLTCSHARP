@@ -35,7 +35,8 @@ public sealed class OpaqueBearerAuthenticationHandler(
             new(ClaimTypes.Name, principal.UserName),
             new(ClaimTypes.GivenName, principal.DisplayName),
             new(ClaimTypes.Role, principal.Role),
-            new("session_id", principal.SessionId.ToString("D"))
+            new("session_id", principal.SessionId.ToString("D")),
+            new("must_change_password", principal.MustChangePassword ? "true" : "false")
         };
         if (principal.EmployeeId.HasValue) claims.Add(new Claim("employee_id", principal.EmployeeId.Value.ToString()));
         if (principal.ReaderId.HasValue) claims.Add(new Claim("reader_id", principal.ReaderId.Value.ToString()));

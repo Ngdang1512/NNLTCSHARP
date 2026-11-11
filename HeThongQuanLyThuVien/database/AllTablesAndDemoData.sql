@@ -280,6 +280,7 @@ BEGIN
         TrangThai nvarchar(20) NOT NULL CONSTRAINT DF_TaiKhoan_TrangThai DEFAULT N'Hoạt động',
         MaNhanVien int NULL,
         MaDocGia int NULL,
+        BatBuocDoiMatKhau bit NOT NULL CONSTRAINT DF_TaiKhoan_BatBuocDoiMatKhau DEFAULT (0),
         SoLanDangNhapThatBai int NOT NULL CONSTRAINT DF_TaiKhoan_SoLanDangNhapThatBai DEFAULT 0,
         KhoaDenUtc datetime2 NULL,
         NgayTaoUtc datetime2 NOT NULL CONSTRAINT DF_TaiKhoan_NgayTaoUtc DEFAULT SYSUTCDATETIME(),
@@ -299,6 +300,13 @@ BEGIN
     CREATE UNIQUE INDEX UX_TaiKhoan_MaNhanVien ON dbo.TaiKhoan(MaNhanVien) WHERE MaNhanVien IS NOT NULL;
     CREATE UNIQUE INDEX UX_TaiKhoan_MaDocGia ON dbo.TaiKhoan(MaDocGia) WHERE MaDocGia IS NOT NULL;
     CREATE INDEX IX_TaiKhoan_VaiTro_TrangThai ON dbo.TaiKhoan(VaiTro, TrangThai);
+END;
+
+IF OBJECT_ID(N'dbo.TaiKhoan', N'U') IS NOT NULL
+   AND COL_LENGTH(N'dbo.TaiKhoan', N'BatBuocDoiMatKhau') IS NULL
+BEGIN
+    ALTER TABLE dbo.TaiKhoan ADD BatBuocDoiMatKhau bit NOT NULL
+        CONSTRAINT DF_TaiKhoan_BatBuocDoiMatKhau DEFAULT (0);
 END;
 
 IF OBJECT_ID(N'dbo.TaiKhoan_Session', N'U') IS NULL

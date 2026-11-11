@@ -38,6 +38,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
             TrangThai = "Hoạt động",
             MaNhanVien = request.MaNhanVien,
             MaDocGia = request.MaDocGia,
+            BatBuocDoiMatKhau = request.BatBuocDoiMatKhau,
             MatKhauHash = string.Empty
         };
         account.MatKhauHash = passwordHasher.Hash(account, request.MatKhau);
@@ -76,6 +77,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
             TenHienThi = reader.HoTen,
             VaiTro = AccountRoles.Reader,
             TrangThai = "Hoạt động",
+            BatBuocDoiMatKhau = false,
             MatKhauHash = string.Empty
         };
         account.MatKhauHash = passwordHasher.Hash(account, request.MatKhau);
@@ -94,6 +96,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
         account.VaiTro = request.VaiTro;
         account.MaNhanVien = request.MaNhanVien;
         account.MaDocGia = request.MaDocGia;
+        account.BatBuocDoiMatKhau = request.BatBuocDoiMatKhau;
         account.CapNhatLucUtc = DateTime.UtcNow;
         try { await repository.SaveAdministrativeChangesAsync(account, true, ct); }
         catch (LastAdminAccountException) { throw new AccountConflictException("Không thể hạ quyền quản trị viên hoạt động cuối cùng."); }
@@ -119,6 +122,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
         var account = await repository.GetByIdAsync(id, ct);
         if (account is null) return false;
         account.MatKhauHash = passwordHasher.Hash(account, newPassword);
+        account.BatBuocDoiMatKhau = true;
         account.SoLanDangNhapThatBai = 0;
         account.KhoaDenUtc = null;
         account.CapNhatLucUtc = DateTime.UtcNow;
@@ -143,7 +147,8 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
             TenDangNhapChuanHoa = AuthService.NormalizeUserName(userName),
             TenHienThi = displayName,
             VaiTro = AccountRoles.Admin,
-            TrangThai = "Hoạt động"
+            TrangThai = "Hoạt động",
+            BatBuocDoiMatKhau = false
         };
         account.MatKhauHash = passwordHasher.Hash(account, password);
         await repository.AddBootstrapAdminIfNoneAsync(account, ct);
@@ -184,6 +189,7 @@ public sealed class AccountService(ITaiKhoanRepository repository, IPasswordHash
         TrangThai = account.TrangThai,
         MaNhanVien = account.MaNhanVien,
         MaDocGia = account.MaDocGia,
+        BatBuocDoiMatKhau = account.BatBuocDoiMatKhau,
         SoLanDangNhapThatBai = account.SoLanDangNhapThatBai,
         KhoaDenUtc = account.KhoaDenUtc,
         NgayTaoUtc = account.NgayTaoUtc,

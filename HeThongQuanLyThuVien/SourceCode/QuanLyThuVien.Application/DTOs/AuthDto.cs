@@ -19,6 +19,7 @@ public sealed class AuthUserDto
     public string VaiTro { get; init; } = string.Empty;
     public int? MaNhanVien { get; init; }
     public int? MaDocGia { get; init; }
+    public bool BatBuocDoiMatKhau { get; init; }
 }
 
 public sealed class LoginResponseDto
@@ -86,6 +87,7 @@ public sealed class AccountDto
     public string TrangThai { get; init; } = string.Empty;
     public int? MaNhanVien { get; init; }
     public int? MaDocGia { get; init; }
+    public bool BatBuocDoiMatKhau { get; init; }
     public int SoLanDangNhapThatBai { get; init; }
     public DateTime? KhoaDenUtc { get; init; }
     public DateTime NgayTaoUtc { get; init; }
@@ -112,6 +114,8 @@ public sealed class CreateAccountRequestDto : IValidatableObject
     [Range(1, int.MaxValue)]
     public int? MaDocGia { get; init; }
 
+    public bool BatBuocDoiMatKhau { get; init; } = true;
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (!PasswordPolicy.IsStrong(MatKhau))
@@ -132,6 +136,8 @@ public sealed class UpdateAccountRequestDto
 
     [Range(1, int.MaxValue)]
     public int? MaDocGia { get; init; }
+
+    public bool BatBuocDoiMatKhau { get; init; }
 }
 
 public sealed class UpdateAccountStatusRequestDto

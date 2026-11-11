@@ -16,6 +16,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         private TextBox txtId = null!, txtUserName = null!, txtDisplayName = null!, txtPassword = null!, txtSearch = null!;
         private NumericUpDown numEmployeeId = null!, numReaderId = null!;
         private ComboBox cboRole = null!, cboRoleFilter = null!, cboStatusFilter = null!;
+        private CheckBox chkMustChangePassword = null!;
         private DataGridView grid = null!;
         private AppButton btnCreate = null!, btnUpdate = null!, btnStatus = null!, btnReset = null!;
 
@@ -37,6 +38,15 @@ namespace QuanLyThuVien.Desktop.UserControls
             numReaderId = Ui.Number(0, int.MaxValue, 0);
             txtPassword = Ui.TextBox();
             txtPassword.UseSystemPasswordChar = true;
+            chkMustChangePassword = new CheckBox
+            {
+                Text = "Buộc đổi mật khẩu ở lần đăng nhập tiếp theo",
+                AutoSize = true,
+                Checked = true,
+                Font = UiTheme.Body,
+                ForeColor = UiTheme.TextSecondary,
+                Margin = new Padding(0, 0, 0, 12)
+            };
 
             var fields = new FormGrid(4);
             fields.Add("Mã tài khoản", txtId);
@@ -46,6 +56,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             fields.Add("Mã nhân viên", numEmployeeId);
             fields.Add("Mã độc giả", numReaderId);
             fields.Add("Mật khẩu mới", txtPassword);
+            fields.AddFull(chkMustChangePassword);
 
             var note = Ui.Hint("Thủ thư và độc giả cần liên kết với hồ sơ đang hoạt động. Mật khẩu mới tối thiểu 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.");
 
@@ -85,6 +96,12 @@ namespace QuanLyThuVien.Desktop.UserControls
             grid.Columns.Add("Role", "Vai trò");
             grid.Columns.Add("Link", "Mã hồ sơ");
             grid.Columns.Add("Status", "Trạng thái");
+            grid.Columns.Add(new DataGridViewCheckBoxColumn
+            {
+                Name = "MustChangePassword",
+                HeaderText = "Đổi mật khẩu",
+                ReadOnly = true
+            });
             grid.CellClick += (_, e) => { if (e.RowIndex >= 0) LoadSelectedRow(grid.Rows[e.RowIndex]); };
             grid.SelectionChanged += (_, _) => UpdateStatusButton();
 
@@ -116,7 +133,8 @@ namespace QuanLyThuVien.Desktop.UserControls
                 foreach (var account in rows)
                 {
                     var link = account.MaNhanVien.HasValue ? $"NV #{account.MaNhanVien}" : account.MaDocGia.HasValue ? $"ĐG #{account.MaDocGia}" : "—";
-                    grid.Rows.Add(account.MaTaiKhoan, account.TenDangNhap, account.TenHienThi, account.VaiTro, link, account.TrangThai);
+                    grid.Rows.Add(account.MaTaiKhoan, account.TenDangNhap, account.TenHienThi, account.VaiTro, link,
+                        account.TrangThai, account.BatBuocDoiMatKhau);
                 }
                 UpdateStatusButton();
             }
@@ -129,7 +147,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             try
             {
                 SetBusy(true);
-                var result = await _api.CreateAsync(new CreateAccountRequestDto { TenDangNhap = txtUserName.Text.Trim(), TenHienThi = txtDisplayName.Text.Trim(), MatKhau = txtPassword.Text, VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId) }, CancellationToken.None);
+                var result = await _api.CreateAsync(new CreateAccountRequestDto { TenDangNhap = txtUserName.Text.Trim(), TenHienThi = txtDisplayName.Text.Trim(), MatKhau = txtPassword.Text, VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId), BatBuocDoiMatKhau = chkMustChangePassword.Checked }, CancellationToken.None);
                 await LoadAccountsAsync(); ClearForm(); MessageBox.Show($"Đã tạo tài khoản #{result.MaTaiKhoan}.", "Quản lý tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi API tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -142,7 +160,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             if (!ValidateForm(false)) return;
             try
             {
-                SetBusy(true); await _api.UpdateAsync(id, new UpdateAccountRequestDto { TenHienThi = txtDisplayName.Text.Trim(), VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId) }, CancellationToken.None);
+                SetBusy(true); await _api.UpdateAsync(id, new UpdateAccountRequestDto { TenHienThi = txtDisplayName.Text.Trim(), VaiTro = cboRole.Text, MaNhanVien = NumberOrNull(numEmployeeId), MaDocGia = NumberOrNull(numReaderId), BatBuocDoiMatKhau = chkMustChangePassword.Checked }, CancellationToken.None);
                 await LoadAccountsAsync(); MessageBox.Show("Đã cập nhật hồ sơ và vai trò.", "Quản lý tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi API tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Error); }
@@ -163,7 +181,7 @@ namespace QuanLyThuVien.Desktop.UserControls
         {
             if (!int.TryParse(txtId.Text, out var id)) { MessageBox.Show("Chọn tài khoản cần đặt lại mật khẩu.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             if (string.IsNullOrWhiteSpace(txtPassword.Text)) { MessageBox.Show("Nhập mật khẩu mới vào ô Mật khẩu mới.", "Thiếu dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-            try { SetBusy(true); await _api.ResetPasswordAsync(id, txtPassword.Text, CancellationToken.None); txtPassword.Clear(); MessageBox.Show("Đã đặt lại mật khẩu và thu hồi mọi phiên hiện tại của tài khoản.", "Quản lý tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+            try { SetBusy(true); await _api.ResetPasswordAsync(id, txtPassword.Text, CancellationToken.None); txtPassword.Clear(); await LoadAccountsAsync(); MessageBox.Show("Đã đặt lại mật khẩu, buộc đổi ở lần đăng nhập tiếp theo và thu hồi mọi phiên hiện tại.", "Quản lý tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Information); }
             catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi API tài khoản", MessageBoxButtons.OK, MessageBoxIcon.Error); }
             finally { SetBusy(false); }
         }
@@ -175,6 +193,7 @@ namespace QuanLyThuVien.Desktop.UserControls
             var link = row.Cells["Link"].Value?.ToString() ?? "";
             if (link.StartsWith("NV #") && int.TryParse(link[4..], out var employeeId)) numEmployeeId.Value = employeeId;
             if (link.StartsWith("ĐG #") && int.TryParse(link[4..], out var readerId)) numReaderId.Value = readerId;
+            chkMustChangePassword.Checked = row.Cells["MustChangePassword"].Value is true;
             txtPassword.Clear(); UpdateStatusButton();
         }
 
@@ -196,6 +215,6 @@ namespace QuanLyThuVien.Desktop.UserControls
 
         private static int? NumberOrNull(NumericUpDown n) => n.Value == 0 ? null : (int)n.Value;
         private void SetBusy(bool busy) { btnCreate.Enabled = btnUpdate.Enabled = btnStatus.Enabled = btnReset.Enabled = !busy; Cursor = busy ? Cursors.WaitCursor : Cursors.Default; }
-        private void ClearForm() { txtId.Clear(); txtUserName.Clear(); txtDisplayName.Clear(); txtPassword.Clear(); cboRole.SelectedItem = AccountRoles.Librarian; numEmployeeId.Value = 0; numReaderId.Value = 0; grid.ClearSelection(); UpdateStatusButton(); }
+        private void ClearForm() { txtId.Clear(); txtUserName.Clear(); txtDisplayName.Clear(); txtPassword.Clear(); cboRole.SelectedItem = AccountRoles.Librarian; numEmployeeId.Value = 0; numReaderId.Value = 0; chkMustChangePassword.Checked = true; grid.ClearSelection(); UpdateStatusButton(); }
     }
 }
