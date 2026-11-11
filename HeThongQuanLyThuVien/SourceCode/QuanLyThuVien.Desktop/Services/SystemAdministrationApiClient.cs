@@ -41,6 +41,8 @@ internal sealed class SystemAdministrationApiClient
         {
             HttpStatusCode.Unauthorized => "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
             HttpStatusCode.Forbidden => "Chỉ Admin được xem nhật ký và tạo bản sao lưu.",
+            HttpStatusCode.NotFound => "API đang chạy phiên bản cũ, chưa có chức năng Nhật ký & Sao lưu. " +
+                                       "Hãy dựng lại và khởi động lại API.",
             _ => $"API trả về lỗi {(int)response.StatusCode}."
         };
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
