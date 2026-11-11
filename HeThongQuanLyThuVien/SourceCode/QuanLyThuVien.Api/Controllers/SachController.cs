@@ -21,6 +21,8 @@ public sealed class SachController(ISachService sachService) : ControllerBase
         [FromQuery] bool onlyDeleted = false,
         CancellationToken cancellationToken = default)
     {
+        if ((includeDeleted || onlyDeleted) && !User.IsInRole(AccountRoles.Librarian))
+            return Forbid();
         var books = await sachService.SearchAsync(
             search, maTheLoai, includeDeleted, onlyDeleted, cancellationToken);
         return Ok(books);
