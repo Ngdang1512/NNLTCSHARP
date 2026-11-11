@@ -25,6 +25,17 @@ public sealed class DashboardHoatDongDto
     public string TrangThai => SoNgayQuaHan > 0 ? $"Quá hạn {SoNgayQuaHan} ngày" : "Đang mượn";
 }
 
+public sealed class DashboardThongBaoDto
+{
+    public int SoYeuCauMuonChoDuyet { get; init; }
+    public int SoPhieuQuaHan { get; init; }
+    public bool LaQuanTriVien { get; init; }
+    public int SoYeuCauKhoaChoDuyet { get; init; }
+    public int SoLoiSaoLuuBayNgay { get; init; }
+    public DateTime? LoiSaoLuuGanNhatLucUtc { get; init; }
+    public string? NoiDungLoiSaoLuuGanNhat { get; init; }
+}
+
 public sealed class SachDangMuonBaoCaoDto
 {
     public int MaPhieu { get; init; }

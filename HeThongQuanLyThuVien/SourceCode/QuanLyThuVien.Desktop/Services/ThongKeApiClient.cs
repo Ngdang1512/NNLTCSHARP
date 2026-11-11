@@ -16,6 +16,9 @@ internal sealed class ThongKeApiClient
     public async Task<IReadOnlyList<DashboardHoatDongDto>> GetDashboardHoatDongAsync(CancellationToken ct) =>
         await GetAsync<List<DashboardHoatDongDto>>("api/dashboard/hoat-dong", ct);
 
+    public Task<DashboardThongBaoDto> GetDashboardThongBaoAsync(CancellationToken ct) =>
+        GetAsync<DashboardThongBaoDto>("api/dashboard/thong-bao", ct);
+
     public Task<IReadOnlyList<SachDangMuonBaoCaoDto>> GetSachDangMuonAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
         GetListAsync<SachDangMuonBaoCaoDto>("api/baocao/sach-dang-muon", from, to, null, ct);
 

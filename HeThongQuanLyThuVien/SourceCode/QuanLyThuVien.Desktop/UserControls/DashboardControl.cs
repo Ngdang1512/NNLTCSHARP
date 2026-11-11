@@ -18,6 +18,7 @@ public partial class DashboardControl : UserControl
     private Label _topBooksStatus = null!;
     private Button _refresh = null!;
     private ComboBox _topBooksPeriod = null!;
+    private FlowLayoutPanel _notifications = null!;
 
     public DashboardControl()
     {
@@ -41,6 +42,32 @@ public partial class DashboardControl : UserControl
         AddCard(cards, 2, "Đang mượn", "Số bản chưa trả", UiTheme.Warning);
         AddCard(cards, 3, "Phiếu quá hạn", "Cần xử lý", UiTheme.Danger);
         AddCard(cards, 4, "Độc giả hoạt động", "Thẻ còn hiệu lực", UiTheme.Success);
+
+        _notifications = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true,
+            BackColor = UiTheme.Surface,
+            Margin = Padding.Empty,
+            Padding = new Padding(14, 8, 14, 8)
+        };
+        var notificationCard = new CardPanel(null, autoHeight: true)
+        {
+            Dock = DockStyle.Fill,
+            Margin = new Padding(0, 12, 0, 0),
+            Padding = Padding.Empty
+        };
+        notificationCard.AddRow(new Label
+        {
+            Text = "THÔNG BÁO CẦN XỬ LÝ",
+            AutoSize = true,
+            Font = UiTheme.Font(9, FontStyle.Bold),
+            ForeColor = UiTheme.TextMuted,
+            Margin = new Padding(14, 12, 14, 0)
+        });
+        notificationCard.AddRow(_notifications);
 
         // ----- Khu theo dõi -----
         _refresh = Ui.Button("Làm mới");
@@ -97,7 +124,7 @@ public partial class DashboardControl : UserControl
         workspace.AddRow(header);
         workspace.AddRow(tabs, fill: true);
 
-        Ui.SetupPage(this, Ui.Stack(cards, workspace));
+        Ui.SetupPage(this, Ui.Stack(cards, notificationCard, workspace));
     }
 
     /// <summary>Trang gồm (tùy chọn) thanh phía trên, bảng ở giữa và dòng trạng thái ở dưới.</summary>
@@ -196,10 +223,12 @@ public partial class DashboardControl : UserControl
         {
             var summaryTask = _api.GetDashboardTongQuanAsync(CancellationToken.None);
             var activityTask = _api.GetDashboardHoatDongAsync(CancellationToken.None);
+            var notificationsTask = _api.GetDashboardThongBaoAsync(CancellationToken.None);
             var topBooksTask = GetTopBooksRangeAsync(CancellationToken.None);
-            await Task.WhenAll(summaryTask, activityTask, topBooksTask);
+            await Task.WhenAll(summaryTask, activityTask, notificationsTask, topBooksTask);
             var summary = await summaryTask;
             var activity = await activityTask;
+            var notifications = await notificationsTask;
             var topBooks = await topBooksTask;
 
             _cardValues[0].Text = summary.SoDauSach.ToString("N0");
@@ -208,6 +237,7 @@ public partial class DashboardControl : UserControl
             _cardValues[2].Text = summary.SoBanDangMuon.ToString("N0");
             _cardValues[3].Text = summary.SoPhieuQuaHan.ToString("N0");
             _cardValues[4].Text = summary.SoDocGiaHoatDong.ToString("N0");
+            PopulateNotifications(notifications);
 
             _activityGrid.Rows.Clear();
             foreach (var item in activity)
@@ -231,6 +261,39 @@ public partial class DashboardControl : UserControl
             MessageBox.Show($"Không thể tải số liệu Dashboard: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally { if (!_refresh.IsDisposed) _refresh.Enabled = true; }
+    }
+
+    private void PopulateNotifications(DashboardThongBaoDto data)
+    {
+        _notifications.SuspendLayout();
+        _notifications.Controls.Clear();
+        AddNotification("Yêu cầu mượn chờ duyệt", data.SoYeuCauMuonChoDuyet, UiTheme.Warning);
+        AddNotification("Phiếu mượn quá hạn", data.SoPhieuQuaHan, UiTheme.Danger);
+        if (data.LaQuanTriVien)
+        {
+            AddNotification("Yêu cầu khóa chờ duyệt", data.SoYeuCauKhoaChoDuyet, UiTheme.Warning);
+            var backupText = data.SoLoiSaoLuuBayNgay == 0
+                ? "Lỗi sao lưu trong 7 ngày"
+                : $"Lỗi sao lưu trong 7 ngày — {data.NoiDungLoiSaoLuuGanNhat}";
+            AddNotification(backupText, data.SoLoiSaoLuuBayNgay, UiTheme.Danger);
+        }
+        _notifications.ResumeLayout();
+    }
+
+    private void AddNotification(string text, int count, Color accent)
+    {
+        var label = new Label
+        {
+            AutoSize = true,
+            Text = $"{count:N0}  {text}",
+            Font = UiTheme.Font(9.5f, count > 0 ? FontStyle.Bold : FontStyle.Regular),
+            ForeColor = count > 0 ? accent : UiTheme.TextMuted,
+            BackColor = UiTheme.PageBg,
+            Padding = new Padding(12, 8, 12, 8),
+            Margin = new Padding(0, 0, 10, 4),
+            MaximumSize = new Size(520, 0)
+        };
+        _notifications.Controls.Add(label);
     }
 
     private async Task LoadTopBooksAsync()
