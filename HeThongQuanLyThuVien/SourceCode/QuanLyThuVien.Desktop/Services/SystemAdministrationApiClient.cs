@@ -34,6 +34,30 @@ internal sealed class SystemAdministrationApiClient
         return await response.Content.ReadAsByteArrayAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<BackupHistoryDto>> GetBackupHistoryAsync(CancellationToken cancellationToken)
+    {
+        using var response = await ApiSession.Client.GetAsync("api/quan-tri-he-thong/sao-luu", cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<List<BackupHistoryDto>>(Json, cancellationToken) ?? [];
+    }
+
+    public async Task<byte[]> DownloadBackupAsync(Guid id, CancellationToken cancellationToken)
+    {
+        using var response = await ApiSession.Client.GetAsync(
+            $"api/quan-tri-he-thong/sao-luu/{id:D}/tep", cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+        return await response.Content.ReadAsByteArrayAsync(cancellationToken);
+    }
+
+    public async Task<RestoreBackupResultDto> RestoreBackupAsync(Guid id, CancellationToken cancellationToken)
+    {
+        using var response = await ApiSession.Client.PostAsync(
+            $"api/quan-tri-he-thong/sao-luu/{id:D}/khoi-phuc", content: null, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<RestoreBackupResultDto>(Json, cancellationToken)
+            ?? throw new InvalidOperationException("API không trả về kết quả khôi phục.");
+    }
+
     private static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         if (response.IsSuccessStatusCode) return;
@@ -54,6 +78,9 @@ internal sealed class SystemAdministrationApiClient
                 if (document.RootElement.TryGetProperty("title", out var title)
                     && title.ValueKind == JsonValueKind.String)
                     message = title.GetString() ?? message;
+                if (document.RootElement.TryGetProperty("detail", out var detail)
+                    && detail.ValueKind == JsonValueKind.String)
+                    message = detail.GetString() ?? message;
             }
             catch (JsonException) { }
         }

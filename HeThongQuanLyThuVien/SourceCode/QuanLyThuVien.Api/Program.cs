@@ -53,6 +53,7 @@ builder.Services.AddAuthorization(options =>
         .Build();
 });
 builder.Services.AddSingleton<AuditTrailService>();
+builder.Services.AddSingleton<BackupStorageService>();
 
 // Database is optional so the API can still start and serve its ping endpoint
 // while the local SQL Server or connection string is unavailable.
@@ -71,6 +72,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IThongKeService, ThongKeService>();
     builder.Services.AddScoped<IAuthService, AuthService>();
     builder.Services.AddScoped<IAccountService, AccountService>();
+    builder.Services.AddScoped<DatabaseRestoreService>();
     builder.Services.AddSingleton<IPasswordHasher<TaiKhoan>, PasswordHasher<TaiKhoan>>();
     builder.Services.AddSingleton<IPasswordHashingService, IdentityPasswordHashingService>();
 }

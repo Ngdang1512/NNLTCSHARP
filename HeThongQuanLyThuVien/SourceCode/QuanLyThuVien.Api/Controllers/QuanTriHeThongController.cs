@@ -1,4 +1,5 @@
 using System.Data;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +16,8 @@ namespace QuanLyThuVien.Api.Controllers;
 [Authorize(Roles = AccountRoles.Admin)]
 public sealed class QuanTriHeThongController(
     AuditTrailService auditTrail,
+    BackupStorageService backupStorage,
+    DatabaseRestoreService restoreService,
     LibraryDbContext dbContext) : ControllerBase
 {
     private static readonly string[] BackupTables =
@@ -36,6 +39,64 @@ public sealed class QuanTriHeThongController(
 
     [HttpPost("sao-luu")]
     public async Task<IActionResult> Backup(CancellationToken cancellationToken)
+    {
+        var userName = User.FindFirstValue(ClaimTypes.Name) ?? "Admin";
+        try
+        {
+            var bytes = await CreateBackupBytesAsync(cancellationToken);
+            var record = await backupStorage.SaveAsync(bytes, userName, "Thủ công", cancellationToken);
+            return File(bytes, "application/json", record.TenTep);
+        }
+        catch (Exception exception)
+        {
+            await backupStorage.RecordFailureAsync(userName, "Thủ công", exception.Message, cancellationToken);
+            return Problem("Không thể tạo bản sao lưu dữ liệu.", statusCode: StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    [HttpGet("sao-luu")]
+    public async Task<ActionResult<IReadOnlyList<BackupHistoryDto>>> BackupHistory(CancellationToken cancellationToken) =>
+        Ok(await backupStorage.ListAsync(cancellationToken));
+
+    [HttpGet("sao-luu/{id:guid}/tep")]
+    public async Task<IActionResult> DownloadBackup(Guid id, CancellationToken cancellationToken)
+    {
+        var stored = await backupStorage.ReadAsync(id, cancellationToken);
+        return stored is null
+            ? NotFound(new ProblemDetails { Title = "Không tìm thấy tệp sao lưu.", Status = StatusCodes.Status404NotFound })
+            : File(stored.Value.Bytes, "application/json", stored.Value.Record.TenTep);
+    }
+
+    [HttpPost("sao-luu/{id:guid}/khoi-phuc")]
+    public async Task<ActionResult<RestoreBackupResultDto>> RestoreBackup(Guid id, CancellationToken cancellationToken)
+    {
+        var userName = User.FindFirstValue(ClaimTypes.Name) ?? "Admin";
+        var stored = await backupStorage.ReadAsync(id, cancellationToken);
+        if (stored is null) return NotFound(new ProblemDetails { Title = "Không tìm thấy tệp sao lưu.", Status = StatusCodes.Status404NotFound });
+
+        try
+        {
+            var beforeRestore = await CreateBackupBytesAsync(cancellationToken);
+            await backupStorage.SaveAsync(beforeRestore, userName, "Trước khôi phục", cancellationToken);
+            await restoreService.RestoreAsync(stored.Value.Bytes, cancellationToken);
+            var now = DateTime.UtcNow;
+            await backupStorage.MarkRestoredAsync(id, userName, "Khôi phục thành công.", cancellationToken);
+            return Ok(new RestoreBackupResultDto
+            {
+                BackupId = id,
+                KhoiPhucLucUtc = now,
+                ThongBao = "Đã khôi phục dữ liệu nghiệp vụ. Tài khoản, mật khẩu và phiên đăng nhập được giữ nguyên."
+            });
+        }
+        catch (Exception exception)
+        {
+            await backupStorage.RecordFailureAsync(userName, "Khôi phục", exception.Message, cancellationToken);
+            return Problem("Khôi phục thất bại; giao dịch đã được hoàn tác. " + exception.Message,
+                statusCode: StatusCodes.Status500InternalServerError);
+        }
+    }
+
+    private async Task<byte[]> CreateBackupBytesAsync(CancellationToken cancellationToken)
     {
         var tables = new Dictionary<string, IReadOnlyList<Dictionary<string, object?>>>(StringComparer.Ordinal);
         foreach (var table in BackupTables)
@@ -60,7 +121,7 @@ public sealed class QuanTriHeThongController(
             WriteIndented = true,
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         });
-        return File(bytes, "application/json", $"QuanLyThuVien_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.json");
+        return bytes;
     }
 
     private async Task<IReadOnlyList<Dictionary<string, object?>>> ReadTableAsync(
