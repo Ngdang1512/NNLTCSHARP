@@ -214,6 +214,12 @@ public sealed class LibraryDbContext(DbContextOptions<LibraryDbContext> options)
         {
             entity.ToTable("CauHinhTienPhat"); entity.HasKey(x => x.Id);
             entity.Property(x => x.MucPhatMoiNgay).HasColumnType("decimal(18,2)");
+            entity.Property(x => x.SoSachMuonToiDa).HasDefaultValue(5);
+            entity.Property(x => x.SoNgayMuon).HasDefaultValue(14);
+            entity.Property(x => x.SoLanGiaHanToiDa).HasDefaultValue(2);
+            entity.Property(x => x.SoNgayMoiLanGiaHan).HasDefaultValue(7);
+            entity.Property(x => x.SoNgayQuaHanKhoaThe).HasDefaultValue(30);
+            entity.Property(x => x.ThoiHanTheThang).HasDefaultValue(12);
             entity.Property(x => x.CapNhatLuc).HasColumnType("datetime2");
         });
         modelBuilder.Entity<YeuCauMuon>(entity =>

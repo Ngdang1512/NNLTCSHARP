@@ -75,6 +75,17 @@ public sealed class MuonTraController(IMuonTraService service) : ControllerBase
         return Ok(await service.SetCauHinhTienPhatAsync(request.MucPhatMoiNgay, ct));
     }
 
+    [HttpGet("cau-hinh/thu-vien")]
+    [Authorize(Roles = AccountRoles.Librarian)]
+    public async Task<IActionResult> GetLibraryConfiguration(CancellationToken ct) =>
+        Ok(await service.GetCauHinhThuVienAsync(ct));
+
+    [HttpPut("cau-hinh/thu-vien")]
+    [Authorize(Roles = AccountRoles.Admin)]
+    public async Task<IActionResult> SetLibraryConfiguration(
+        [FromBody] CapNhatCauHinhThuVienDto request, CancellationToken ct) =>
+        Ok(await service.SetCauHinhThuVienAsync(request, ct));
+
     [HttpGet("{id:int}")]
     [Authorize(Roles = AccountRoles.Librarian)]
     public async Task<IActionResult> Get(int id, CancellationToken ct)

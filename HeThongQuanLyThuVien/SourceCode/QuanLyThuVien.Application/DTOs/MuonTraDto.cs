@@ -215,3 +215,44 @@ public sealed class CapNhatCauHinhTienPhatDto : IValidatableObject
             yield return new ValidationResult("Mức phạt mỗi ngày phải lớn hơn 0 và nằm trong giới hạn.", [nameof(MucPhatMoiNgay)]);
     }
 }
+
+public sealed class CauHinhThuVienDto
+{
+    public decimal MucPhatMoiNgay { get; init; } = 1000;
+    public int SoSachMuonToiDa { get; init; } = 5;
+    public int SoNgayMuon { get; init; } = 14;
+    public int SoLanGiaHanToiDa { get; init; } = 2;
+    public int SoNgayMoiLanGiaHan { get; init; } = 7;
+    public int SoNgayQuaHanKhoaThe { get; init; } = 30;
+    public int ThoiHanTheThang { get; init; } = 12;
+    public DateTime? CapNhatLuc { get; init; }
+}
+
+public sealed class CapNhatCauHinhThuVienDto : IValidatableObject
+{
+    public decimal MucPhatMoiNgay { get; init; }
+    public int SoSachMuonToiDa { get; init; }
+    public int SoNgayMuon { get; init; }
+    public int SoLanGiaHanToiDa { get; init; }
+    public int SoNgayMoiLanGiaHan { get; init; }
+    public int SoNgayQuaHanKhoaThe { get; init; }
+    public int ThoiHanTheThang { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (MucPhatMoiNgay <= 0 || MucPhatMoiNgay > 1_000_000)
+            yield return new ValidationResult("Mức phạt mỗi ngày phải từ 1 đến 1.000.000 đồng.", [nameof(MucPhatMoiNgay)]);
+        if (SoSachMuonToiDa is < 1 or > 100)
+            yield return new ValidationResult("Số sách mượn tối đa phải từ 1 đến 100.", [nameof(SoSachMuonToiDa)]);
+        if (SoNgayMuon is < 1 or > 365)
+            yield return new ValidationResult("Số ngày mượn phải từ 1 đến 365.", [nameof(SoNgayMuon)]);
+        if (SoLanGiaHanToiDa is < 0 or > 10)
+            yield return new ValidationResult("Số lần gia hạn tối đa phải từ 0 đến 10.", [nameof(SoLanGiaHanToiDa)]);
+        if (SoNgayMoiLanGiaHan is < 1 or > 90)
+            yield return new ValidationResult("Số ngày mỗi lần gia hạn phải từ 1 đến 90.", [nameof(SoNgayMoiLanGiaHan)]);
+        if (SoNgayQuaHanKhoaThe is < 1 or > 365)
+            yield return new ValidationResult("Ngưỡng quá hạn khóa mượn phải từ 1 đến 365 ngày.", [nameof(SoNgayQuaHanKhoaThe)]);
+        if (ThoiHanTheThang is < 1 or > 120)
+            yield return new ValidationResult("Thời hạn thẻ phải từ 1 đến 120 tháng.", [nameof(ThoiHanTheThang)]);
+    }
+}

@@ -359,7 +359,7 @@ BEGIN
         SoLanGiaHan int NOT NULL CONSTRAINT DF_PhieuMuon_SoLanGiaHan DEFAULT(0),
         CONSTRAINT FK_PhieuMuon_DocGia FOREIGN KEY (MaDocGia) REFERENCES dbo.DocGia(MaDocGia),
         CONSTRAINT CK_PhieuMuon_Ngay CHECK (HanTra >= NgayMuon),
-        CONSTRAINT CK_PhieuMuon_SoLanGiaHan CHECK (SoLanGiaHan BETWEEN 0 AND 2)
+        CONSTRAINT CK_PhieuMuon_SoLanGiaHan CHECK (SoLanGiaHan BETWEEN 0 AND 10)
     );
     CREATE UNIQUE INDEX UX_PhieuMuon_IdempotencyKey ON dbo.PhieuMuon(IdempotencyKey);
 END;
@@ -370,11 +370,10 @@ BEGIN
         ADD SoLanGiaHan int NOT NULL CONSTRAINT DF_PhieuMuon_SoLanGiaHan DEFAULT(0);
 END;
 
-IF OBJECT_ID(N'dbo.CK_PhieuMuon_SoLanGiaHan', N'C') IS NULL
-BEGIN
-    EXEC(N'ALTER TABLE dbo.PhieuMuon
-        ADD CONSTRAINT CK_PhieuMuon_SoLanGiaHan CHECK (SoLanGiaHan BETWEEN 0 AND 2)');
-END;
+IF OBJECT_ID(N'dbo.CK_PhieuMuon_SoLanGiaHan', N'C') IS NOT NULL
+    ALTER TABLE dbo.PhieuMuon DROP CONSTRAINT CK_PhieuMuon_SoLanGiaHan;
+ALTER TABLE dbo.PhieuMuon ADD CONSTRAINT CK_PhieuMuon_SoLanGiaHan
+    CHECK (SoLanGiaHan BETWEEN 0 AND 10);
 
 IF OBJECT_ID(N'dbo.ChiTiet_PhieuMuon', N'U') IS NULL
 BEGIN
@@ -430,11 +429,30 @@ BEGIN
     CREATE TABLE dbo.CauHinhTienPhat (
         Id tinyint NOT NULL CONSTRAINT PK_CauHinhTienPhat PRIMARY KEY,
         MucPhatMoiNgay decimal(18,2) NOT NULL,
+        SoSachMuonToiDa int NOT NULL CONSTRAINT DF_CauHinh_SoSachMuonToiDa DEFAULT (5),
+        SoNgayMuon int NOT NULL CONSTRAINT DF_CauHinh_SoNgayMuon DEFAULT (14),
+        SoLanGiaHanToiDa int NOT NULL CONSTRAINT DF_CauHinh_SoLanGiaHanToiDa DEFAULT (2),
+        SoNgayMoiLanGiaHan int NOT NULL CONSTRAINT DF_CauHinh_SoNgayMoiLanGiaHan DEFAULT (7),
+        SoNgayQuaHanKhoaThe int NOT NULL CONSTRAINT DF_CauHinh_SoNgayQuaHanKhoaThe DEFAULT (30),
+        ThoiHanTheThang int NOT NULL CONSTRAINT DF_CauHinh_ThoiHanTheThang DEFAULT (12),
         CapNhatLuc datetime2 NOT NULL,
         CONSTRAINT CK_CauHinhTienPhat_Id CHECK (Id = 1),
         CONSTRAINT CK_CauHinhTienPhat_Muc CHECK (MucPhatMoiNgay > 0)
     );
 END;
+
+IF COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoSachMuonToiDa') IS NULL
+    ALTER TABLE dbo.CauHinhTienPhat ADD SoSachMuonToiDa int NOT NULL CONSTRAINT DF_CauHinh_SoSachMuonToiDa DEFAULT (5);
+IF COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoNgayMuon') IS NULL
+    ALTER TABLE dbo.CauHinhTienPhat ADD SoNgayMuon int NOT NULL CONSTRAINT DF_CauHinh_SoNgayMuon DEFAULT (14);
+IF COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoLanGiaHanToiDa') IS NULL
+    ALTER TABLE dbo.CauHinhTienPhat ADD SoLanGiaHanToiDa int NOT NULL CONSTRAINT DF_CauHinh_SoLanGiaHanToiDa DEFAULT (2);
+IF COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoNgayMoiLanGiaHan') IS NULL
+    ALTER TABLE dbo.CauHinhTienPhat ADD SoNgayMoiLanGiaHan int NOT NULL CONSTRAINT DF_CauHinh_SoNgayMoiLanGiaHan DEFAULT (7);
+IF COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoNgayQuaHanKhoaThe') IS NULL
+    ALTER TABLE dbo.CauHinhTienPhat ADD SoNgayQuaHanKhoaThe int NOT NULL CONSTRAINT DF_CauHinh_SoNgayQuaHanKhoaThe DEFAULT (30);
+IF COL_LENGTH(N'dbo.CauHinhTienPhat', N'ThoiHanTheThang') IS NULL
+    ALTER TABLE dbo.CauHinhTienPhat ADD ThoiHanTheThang int NOT NULL CONSTRAINT DF_CauHinh_ThoiHanTheThang DEFAULT (12);
 
 COMMIT TRANSACTION;
 

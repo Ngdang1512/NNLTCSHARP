@@ -14,9 +14,6 @@ public sealed class YeuCauMuonService(
     IYeuCauMuonRepository repository,
     IMuonTraService muonTraService) : IYeuCauMuonService
 {
-    /// <summary>Số ngày mượn mặc định khi duyệt yêu cầu.</summary>
-    public const int SoNgayMuon = 14;
-
     public async Task<YeuCauMuonDto> CreateAsync(
         int readerId, TaoYeuCauMuonDto request, CancellationToken cancellationToken) =>
         Map(await repository.CreateAsync(readerId, request, Guid.NewGuid(), cancellationToken));
@@ -69,11 +66,12 @@ public sealed class YeuCauMuonService(
 
         var approver = string.IsNullOrWhiteSpace(nguoiDuyet) ? "Thủ thư" : nguoiDuyet.Trim();
         var today = DateTime.Today;
+        var configuration = await muonTraService.GetCauHinhThuVienAsync(cancellationToken);
         var loan = await muonTraService.CreateAsync(new TaoMuonTraDto
         {
             MaDocGia = request.MaDocGia,
             NgayMuon = today,
-            HanTra = today.AddDays(SoNgayMuon),
+            HanTra = today.AddDays(configuration.SoNgayMuon),
             NguoiLap = approver,
             IdempotencyKey = request.IdempotencyKey,
             ChiTiet =

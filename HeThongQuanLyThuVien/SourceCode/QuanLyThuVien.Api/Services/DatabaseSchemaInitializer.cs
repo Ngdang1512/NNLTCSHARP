@@ -30,6 +30,39 @@ public static class DatabaseSchemaInitializer
                 ALTER TABLE dbo.TaiKhoan ADD CONSTRAINT CK_TaiKhoan_QuyenDuLieu
                     CHECK (QuyenDuLieu BETWEEN 0 AND 31);
             END;
+
+            IF OBJECT_ID(N'dbo.CauHinhTienPhat', N'U') IS NOT NULL
+               AND COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoSachMuonToiDa') IS NULL
+                ALTER TABLE dbo.CauHinhTienPhat ADD SoSachMuonToiDa int NOT NULL
+                    CONSTRAINT DF_CauHinh_SoSachMuonToiDa DEFAULT (5);
+            IF OBJECT_ID(N'dbo.CauHinhTienPhat', N'U') IS NOT NULL
+               AND COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoNgayMuon') IS NULL
+                ALTER TABLE dbo.CauHinhTienPhat ADD SoNgayMuon int NOT NULL
+                    CONSTRAINT DF_CauHinh_SoNgayMuon DEFAULT (14);
+            IF OBJECT_ID(N'dbo.CauHinhTienPhat', N'U') IS NOT NULL
+               AND COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoLanGiaHanToiDa') IS NULL
+                ALTER TABLE dbo.CauHinhTienPhat ADD SoLanGiaHanToiDa int NOT NULL
+                    CONSTRAINT DF_CauHinh_SoLanGiaHanToiDa DEFAULT (2);
+            IF OBJECT_ID(N'dbo.CauHinhTienPhat', N'U') IS NOT NULL
+               AND COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoNgayMoiLanGiaHan') IS NULL
+                ALTER TABLE dbo.CauHinhTienPhat ADD SoNgayMoiLanGiaHan int NOT NULL
+                    CONSTRAINT DF_CauHinh_SoNgayMoiLanGiaHan DEFAULT (7);
+            IF OBJECT_ID(N'dbo.CauHinhTienPhat', N'U') IS NOT NULL
+               AND COL_LENGTH(N'dbo.CauHinhTienPhat', N'SoNgayQuaHanKhoaThe') IS NULL
+                ALTER TABLE dbo.CauHinhTienPhat ADD SoNgayQuaHanKhoaThe int NOT NULL
+                    CONSTRAINT DF_CauHinh_SoNgayQuaHanKhoaThe DEFAULT (30);
+            IF OBJECT_ID(N'dbo.CauHinhTienPhat', N'U') IS NOT NULL
+               AND COL_LENGTH(N'dbo.CauHinhTienPhat', N'ThoiHanTheThang') IS NULL
+                ALTER TABLE dbo.CauHinhTienPhat ADD ThoiHanTheThang int NOT NULL
+                    CONSTRAINT DF_CauHinh_ThoiHanTheThang DEFAULT (12);
+
+            IF OBJECT_ID(N'dbo.PhieuMuon', N'U') IS NOT NULL
+               AND EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_PhieuMuon_SoLanGiaHan')
+                ALTER TABLE dbo.PhieuMuon DROP CONSTRAINT CK_PhieuMuon_SoLanGiaHan;
+            IF OBJECT_ID(N'dbo.PhieuMuon', N'U') IS NOT NULL
+               AND NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_PhieuMuon_SoLanGiaHan')
+                ALTER TABLE dbo.PhieuMuon ADD CONSTRAINT CK_PhieuMuon_SoLanGiaHan
+                    CHECK (SoLanGiaHan BETWEEN 0 AND 10);
             """,
             ct);
     }

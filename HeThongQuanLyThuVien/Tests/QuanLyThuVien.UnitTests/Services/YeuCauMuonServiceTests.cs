@@ -302,5 +302,12 @@ public sealed class YeuCauMuonServiceTests
         public Task<CauHinhTienPhatDto> SetCauHinhTienPhatAsync(
             decimal mucPhatMoiNgay, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<CauHinhThuVienDto> GetCauHinhThuVienAsync(CancellationToken cancellationToken) =>
+            Task.FromResult(new CauHinhThuVienDto());
+
+        public Task<CauHinhThuVienDto> SetCauHinhThuVienAsync(
+            CapNhatCauHinhThuVienDto request, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 }

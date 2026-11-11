@@ -39,6 +39,10 @@ internal sealed class MuonTraApiClient
     public Task<MuonTraChiTietDto> GiaHanAsync(int id, CancellationToken ct) => SendAsync<MuonTraChiTietDto>(HttpMethod.Post, $"api/muontra/{id}/gia-han", new { }, ct);
     public Task<CauHinhTienPhatDto> GetRateAsync(CancellationToken ct) => GetAsync<CauHinhTienPhatDto>("api/muontra/cau-hinh/tien-phat", ct);
     public Task<CauHinhTienPhatDto> SetRateAsync(CapNhatCauHinhTienPhatDto body, CancellationToken ct) => SendAsync<CauHinhTienPhatDto>(HttpMethod.Put, "api/muontra/cau-hinh/tien-phat", body, ct);
+    public Task<CauHinhThuVienDto> GetLibraryConfigurationAsync(CancellationToken ct) =>
+        GetAsync<CauHinhThuVienDto>("api/muontra/cau-hinh/thu-vien", ct);
+    public Task<CauHinhThuVienDto> SetLibraryConfigurationAsync(CapNhatCauHinhThuVienDto body, CancellationToken ct) =>
+        SendAsync<CauHinhThuVienDto>(HttpMethod.Put, "api/muontra/cau-hinh/thu-vien", body, ct);
     public Task<KhoanThuTienPhatDto> PayFineAsync(int loanId, ThuTienPhatDto body, CancellationToken ct) => SendAsync<KhoanThuTienPhatDto>(HttpMethod.Post, $"api/muontra/{loanId}/tien-phat/thu", body, ct);
 
     private static string Query(string? search, string? status)
