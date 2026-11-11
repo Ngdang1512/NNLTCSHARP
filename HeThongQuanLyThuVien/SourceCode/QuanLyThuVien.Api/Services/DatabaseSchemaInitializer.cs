@@ -25,10 +25,12 @@ public static class DatabaseSchemaInitializer
                 ALTER TABLE dbo.TaiKhoan
                     ADD QuyenDuLieu int NOT NULL
                         CONSTRAINT DF_TaiKhoan_QuyenDuLieu DEFAULT (31);
-                UPDATE dbo.TaiKhoan
-                SET QuyenDuLieu = CASE WHEN VaiTro = N'DOC_GIA' THEN 1 ELSE 31 END;
-                ALTER TABLE dbo.TaiKhoan ADD CONSTRAINT CK_TaiKhoan_QuyenDuLieu
-                    CHECK (QuyenDuLieu BETWEEN 0 AND 31);
+                -- Dùng SQL động vì SQL Server biên dịch toàn bộ batch trước khi chạy
+                -- ALTER TABLE; nếu tham chiếu trực tiếp cột mới sẽ báo lỗi 207.
+                EXEC(N'UPDATE dbo.TaiKhoan
+                       SET QuyenDuLieu = CASE WHEN VaiTro = N''DOC_GIA'' THEN 1 ELSE 31 END;');
+                EXEC(N'ALTER TABLE dbo.TaiKhoan ADD CONSTRAINT CK_TaiKhoan_QuyenDuLieu
+                       CHECK (QuyenDuLieu BETWEEN 0 AND 31);');
             END;
 
             IF OBJECT_ID(N'dbo.CauHinhTienPhat', N'U') IS NOT NULL
