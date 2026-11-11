@@ -391,7 +391,8 @@ Passed! - Failed: 0, Passed: 39, Skipped: 0, Total: 39
 
 ## Tài khoản & cấu hình
 
-Repo **không chứa mật khẩu**. Tài khoản được tạo theo một trong ba cách:
+Repo chỉ chứa **mật khẩu demo cho dữ liệu giả local**, không chứa mật khẩu thật.
+Tài khoản được tạo theo một trong ba cách:
 
 | Vai trò | Cách tạo | Biến / màn hình |
 |---|---|---|
@@ -399,8 +400,8 @@ Repo **không chứa mật khẩu**. Tài khoản được tạo theo một tron
 | Thủ thư | Admin tạo trong Desktop | Màn hình **Nhân viên / Tài khoản** |
 | Độc giả | Tự đăng ký trên Web | `/dang-ky` |
 
-Mẫu ghi chú tài khoản demo: [`docs/DEMO_ACCOUNTS.example.md`](docs/DEMO_ACCOUNTS.example.md).<br/>
-Thông tin thật đặt trong `docs/DEMO_ACCOUNTS.local.md` (đã gitignore).
+Tài khoản demo kiểm thử (đã reset về mật khẩu chuẩn cho database giả local): [`demo_account.example`](demo_account.example).<br/>
+Mật khẩu demo chỉ phục vụ phát triển — **không dùng cho môi trường thật**.
 
 Chính sách mật khẩu: **tối thiểu 12 ký tự**, đủ 4 nhóm (chữ hoa, chữ thường, chữ số, ký tự đặc biệt).
 
